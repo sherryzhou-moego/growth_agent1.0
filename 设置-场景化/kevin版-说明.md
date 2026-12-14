@@ -175,6 +175,8 @@ python3 -m http.server 8791 --bind 127.0.0.1
 
 ## 交接
 
-2026-12-14：用户决定把 Skip 区和话术区落地到主 demo，其余不落地。**本 session 没有做这一步，主 demo `index.html` 没有动过**（上下文已到约 275k / 400k，不够稳妥做完）。落地要点写在共享笔记目录的 `kevin版-落地主demo-要点.md`，由另开的 session 接手；落地后请在这里补一句日期和范围。
+2026-12-14：用户决定把 Skip 区和话术区落地到主 demo，其余不落地。**本 session 没有做这一步，主 demo `index.html` 没有动过**（上下文已到约 275k / 400k，不够稳妥做完）。落地要点写在共享笔记目录的 `kevin版-落地主demo-要点.md`，由另开的 session 接手。
+
+**Skip 和话术区已于 2026-12-14 落地主 demo，其余未落地。**落地后的样子、与本原型的差别见 `阶段文档/04-设置Autopilot.md` 第 4 节和第 8 节（主要差别：胶囊和名单按主 demo 的任务和样例客人重配、多数胶囊不带数字、没有名单搜索、没有实时值和 Jason / Hand back 的联动；Win back 原设置行 `Skip tags` 变成 `No-show tag` 胶囊）。
 
 原型本身已完成，无剩余事项。若要落地到主 demo，先让用户确认第 3 节的假设、第 4 节第 1 条、第 7 节里三个没核对的人数，以及第 9 节里两个推断的实时值（`New clients go to`、`Nearly full groomers`）。

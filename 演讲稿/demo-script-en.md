@@ -71,13 +71,13 @@ Set-up before you start: wide window (1280 or more), page at `?step=0`, chat pan
 
 *(42 of 67 and the 6:37 PM lead: real. The rest of the path is an illustration, as the footnote says. The last column says "Member"; see the review list before you lean on that word.)*
 
-**Transition:** "The button says turn it on, but nothing gets sent yet. First it just reads your data."
+**Transition:** "First it just reads your data. Nothing gets sent."
 
 ---
 
 ## Step 2 — Scan (after the click, 0:30)
 
-**On screen:** Click **Turn on Growth Agent →**. The scan runs by itself for about 8 seconds: four lines tick off (client list, tags and notes, groomers' calendars, and last **Reading the 11 workflows you've built**), and three chips pop up under **Spotted so far**. It moves to Findings on its own. Talk over it.
+**On screen:** Click **Learn my business →**. The scan runs by itself for about 8 seconds: four lines tick off (client list, tags and notes, groomers' calendars, and last **Reading the 11 workflows you've built**), and three chips pop up under **Spotted so far**. It moves to Findings on its own. Talk over it.
 
 **Say:**
 
@@ -129,7 +129,7 @@ Set-up before you start: wide window (1280 or more), page at `?step=0`, chat pan
 1. Click **Set up Autopilot →**. The page slides over to the title **Let's set up your Autopilot** and five cards right under it, one per task. Each card shows the same number as its Findings row (42, 0, 184, 83, 172) and a **Turn on** button. Only the first card is white with an orange button; the other four are grey. There is no progress line or counter above the cards. The left navigation appears.
 2. On the first card, **New lead follow-up**, click **Turn on**. The chat opens on the right and a settings panel opens in the middle. The chat offers **Walk me through it**, **Set with defaults** and **Not now**.
 3. In the chat click, one at a time, waiting about a second for each reply: **Walk me through it** → **Call first** → **Book it** → **Fill Taya and Gracie first** → **Don't quote prices by text**.
-4. Pause on the summary message. Point at the call opening in the panel.
+4. Pause on the summary message. Scroll the panel down to the call opening (below **Skip** and **Extra rules**) and point at it.
 5. Click **Turn on** in the chat. The panel closes and that same card lights up in place: a green line across the top, **Running**, two live numbers, and its first line of activity. The orange **Turn on** moves to the next card, and a strip of live numbers appears under the cards.
 6. For each of the other four: click the orange **Turn on** on the highlighted card, then **Turn on** at the foot of the settings panel (two clicks each, no questions; there is no one-click "turn on the rest"). About a second after the fifth, the page title becomes **Dashboard**, the numbers strip moves above the cards, and the chat says "That's all five — Autopilot is on." The step dots still read **2 · Set up**: it is still Monday morning.
 
@@ -411,7 +411,7 @@ Total about 3:05.
 22. **卡片数字和开启后的内容口径不一**（页面问题，未改，详见 `演示策略/讨论交接.md` 末尾）：Rebooking 卡写 184，开启后流程图写 87 overdue、周报写 `Before: 87 regulars sat past due`，任务实际联系的是到期常客；Reviews 卡写 0，开启后 Trigger 写 `~55 a week`。讲稿没有主动讲这些，只在 Presenter notes 里备了解释。
 23. **Autopilot 页可选步骤**：`Becca S.` 一开始在 In progress，Done 是 0；加速跑一段后她在哪个页签、抽屉里是什么内容，这次没有验证，讲词改成了不依赖具体结果的说法。
 15. **Likely questions 里标了 needs confirmation 的 8 处**：重叠的 workflow 并存还是关掉、与现有 workflow / newsletter 去重、未同意营销短信的客人、Rebooking 能否晚几天联系、价格请求的去向设置、逐条改消息模板、规则阈值能否换口径、价格。页面和文档里都没有依据，没有编答案。
-16. **扫描页标题有笔误**：页面显示 `Reading KLŌS Fine Pet Salon’ data…`（少了 s）。讲稿不受影响，但 Kevin 会看到。
+16. ~~扫描页标题笔误~~：已改成 `Reading KLŌS Fine Pet Salon’s data…`。
 17. **真名和真实营收**：讲稿直接称呼 Kevin、Acer、Erika、Taya、Gracie。只对 Kevin 本人讲没问题；对别的店老板讲之前需要改称呼或征得同意。
 24. **第 4 个点改成 `3 · Midweek`（周三下午 2:30）**：进入时就有两条 Needs you（Nancy 的老价格、Erika 排满），不用再开 Speed up 等。Step 5 / 6 按此重写，Step 2、3（原“等待时间”“选哪个选项”）两条已不适用。五项全开后跳步坞仍显示 `2 · Set up`，要点第 4 个点才到周中。
 25. **Week 1 按默认决定预置**：不管演示时点了哪个按钮，Week 1 和 Memory 都按“老价格保留 6 个月”“给 Erika 加一个周六”处理。老价格这条默认选项是否符合你想讲的（也可以预置成 `Let me talk to her`），请确认。周报提示条从 `7 handed to your team` 变成 `6`。
