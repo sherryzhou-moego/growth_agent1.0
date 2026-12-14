@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot · Variant B</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--n-300); }
+  .tab { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--n-700); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tab:hover { color: var(--n-900); }
+  .tab.active { color: var(--n-900); font-weight: 700; border-bottom-color: var(--brand-500); }
+  .tab.off { color: var(--n-400); }
+  .tab-n { min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--n-200); color: var(--n-700); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .tab-n.amber { background: var(--amber-bg); color: var(--amber-fg); }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .head h2 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; color: var(--n-900); }
+  .head p { margin: 2px 0 0; font-size: 13.5px; color: var(--n-700); }
+  .head-right { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+
+  .board { display: flex; align-items: stretch; gap: 0; }
+  .board.off { opacity: .55; }
+  .lane { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: var(--n-warm); border: 1px solid var(--n-300); border-radius: 12px; }
+  .lane.start { flex: 0 0 132px; background: transparent; border-style: dashed; justify-content: center; padding: 12px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--n-800); }
+  .lane.start small { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--n-600); }
+  .lane.done { background: var(--success-50); border-color: color-mix(in srgb, var(--success-500) 28%, white); }
+  .arrow { flex: 0 0 22px; display: flex; align-items: center; justify-content: center; color: var(--n-400); font-size: 15px; }
+  .lane-head { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--n-300); }
+  .lane.done .lane-head { border-bottom-color: color-mix(in srgb, var(--success-500) 22%, white); }
+  .lane-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--n-900); }
+  .lane-name i { font-style: normal; font-size: 13px; color: var(--n-600); }
+  .lane.done .lane-name, .lane.done .lane-name i { color: var(--success-600); }
+  .lane-rule { font-size: 12px; line-height: 16px; color: var(--n-600); }
+  .lane-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
+  .pc { padding: 9px 10px; border-radius: 10px; background: var(--n-0); border: 1px solid var(--n-300); display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 17px; color: var(--n-700); }
+  .pc-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pc-top .pp-av { width: 24px; height: 24px; flex-basis: 24px; font-size: 9.5px; }
+  .pc-next { color: var(--n-600); }
+  .pc-ok { color: var(--success-600); font-weight: 700; }
+  .ghost { margin: auto; padding: 16px 8px; text-align: center; font-size: 12.5px; line-height: 18px; color: var(--n-600); }
+  .pool { margin: auto; padding: 16px 8px; text-align: center; font-size: 12.5px; color: var(--n-600); }
+  .pool b { display: block; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.6px; color: var(--n-900); }
+  .more { padding: 4px 4px 2px; font-size: 12px; color: var(--n-600); }
+  .under { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--n-600); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+  let cur = 'lead';
+
+  function card(p) {
+    const e = last(p);
+    const foot = p.needs ? `<span class="tag amber" style="align-self:flex-start">Needs you</span>`
+      : isDone(p) ? `<span class="${/Opted/.test(p.outcome) ? 'pc-next' : 'pc-ok'}">${esc(p.outcome)}</span>`
+      : `<span class="pc-next">${esc(nextText(p))}</span>`;
+    const what = isDone(p) ? '' : `<span>${esc(e.when)} · ${esc(e.what)}</span>`;
+    return `<div class="pc"><span class="pc-top">${avatar(p)}${who(p)}</span>${what}${foot}</div>`;
+  }
+
+  function lane(title, count, rule, bodyHtml, cls) {
+    return `<div class="lane ${cls || ''}">
+      <div class="lane-head"><span class="lane-name">${esc(title)}<i>${count}</i></span><span class="lane-rule">${esc(rule)}</span></div>
+      <div class="lane-body">${bodyHtml}</div>
+    </div>`;
+  }
+
+  function board(t) {
+    const parts = [];
+    if (t.pool) {
+      parts.push(lane(t.trigger, t.pool.n, 'Waiting their turn', `<div class="pool"><b>${t.pool.n}</b>${esc(t.pool.label)}<br>${esc(t.pool.note)}</div>`));
+    } else {
+      parts.push(`<div class="lane start"><div>${esc(t.trigger)}<small>This is what starts it.</small></div></div>`);
+    }
+    t.steps.forEach((s, i) => {
+      const ppl = inProg(t).filter(p => p.step === i);
+      const n = ppl.length + (i === 0 ? (t.moreIn || 0) : 0);
+      const inner = ppl.length
+        ? ppl.map(card).join('') + (i === 0 && t.moreIn ? `<div class="more">+${t.moreIn} more</div>` : '')
+        : `<div class="ghost">Nobody here yet.<br>${esc(s.first || '')}</div>`;
+      parts.push(lane(s.name, n, s.rule, inner));
+    });
+    const d = done(t);
+    parts.push(lane(t.doneName, nDone(t), 'They leave Autopilot here',
+      (d.length ? d.map(card).join('') : `<div class="ghost">Nobody yet.</div>`) + (t.moreDone ? `<div class="more">+${t.moreDone} more</div>` : ''), 'done'));
+    return `<div class="board ${ON[t.id] ? '' : 'off'}">${parts.join('<div class="arrow">→</div>')}</div>`;
+  }
+
+  function render() {
+    const t = TASKS.find(x => x.id === cur);
+    const whyOpen = document.getElementById('why') && !document.getElementById('why').classList.contains('hidden');
+    document.getElementById('app').innerHTML = shell(`
+      <div><h1 class="h-page">Autopilot</h1><p class="h-sub">Everything Growth Agent runs for you. Pick one to see who is where.</p></div>
+      <div class="tabs" role="tablist">${TASKS.map(x => {
+        const need = needsYou(x);
+        return `<button class="tab ${x.id === cur ? 'active' : ''} ${ON[x.id] ? '' : 'off'}" data-task="${x.id}" role="tab" aria-selected="${x.id === cur}" type="button">${esc(x.name)}<span class="tab-n ${need ? 'amber' : ''}">${ON[x.id] ? nIn(x) : 'Paused'}</span></button>`;
+      }).join('')}</div>
+      <div class="head">
+        <div><h2>${esc(t.aim)}</h2><p>${esc(t.fact || t.plain)}</p></div>
+        <div class="head-right">${switchHtml(t.id)}</div>
+      </div>
+      ${board(t)}
+      <div class="under"><span>Each person moves left to right. They stop the moment they book or reply. Started Monday.</span><button class="link" type="button">Change how this works →</button></div>
+      ${footHtml()}`);
+    if (whyOpen) document.getElementById('why').classList.remove('hidden');
+  }
+
+  document.addEventListener('click', e => {
+    const sw = e.target.closest('[data-switch]');
+    if (sw) { ON[sw.dataset.switch] = !ON[sw.dataset.switch]; return render(); }
+    const tk = e.target.closest('[data-task]');
+    if (tk) { cur = tk.dataset.task; return render(); }
+    if (e.target.closest('[data-why]')) document.getElementById('why').classList.toggle('hidden');
+  });
+  render();
+</script>
+</body>
+</html>

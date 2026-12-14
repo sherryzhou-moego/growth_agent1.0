@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Agent · Opening C — Lead to member</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --gold-500: #EFA51C;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font-mg); color: var(--n-800);
+    -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1;
+    display: flex; flex-direction: column; min-height: 100vh; overflow: hidden;
+    background:
+      radial-gradient(760px 420px at 100% 104%, rgba(239,165,28,.16), transparent 70%),
+      radial-gradient(700px 380px at 0% 0%, rgba(249,107,24,.08), transparent 70%),
+      var(--n-warm);
+  }
+  button { font: inherit; border: 0; cursor: pointer; color: inherit; background: none; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px 0; position: relative; }
+  .brand { font-weight: 800; font-size: 14px; color: var(--n-900); }
+  .biz { font-size: 12.5px; font-weight: 600; color: var(--n-600); }
+
+  main {
+    flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 48px; position: relative;
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 38px);
+  }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-600); }
+  h1 { margin: 10px 0 0; font-weight: 800; color: var(--n-900); letter-spacing: -.04em; font-size: clamp(44px, 8.4vh, 70px); line-height: 1.02; }
+  h1 em { font-style: normal; color: var(--brand-500); }
+  .sub { margin: 16px 0 0; font-size: 16.5px; line-height: 26px; color: var(--n-700); max-width: 580px; }
+  .sub b { color: var(--n-900); font-weight: 700; }
+  .cta-col { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding-bottom: 4px; }
+  .cta {
+    height: 54px; padding: 0 26px; border-radius: 15px; background: var(--brand-500); color: #fff;
+    font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+    box-shadow: 0 12px 26px -8px rgba(249,107,24,.6), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .18s ease, background .18s ease;
+  }
+  .cta:hover { background: var(--brand-600); transform: translateY(-1px); }
+  .cta .arr { transition: transform .18s ease; }
+  .cta:hover .arr { transform: translateX(4px); }
+  .replay { font-size: 12.5px; font-weight: 600; color: var(--n-600); display: inline-flex; align-items: center; gap: 6px; }
+  .replay:hover { color: var(--n-900); }
+
+  /* ── one client's journey ── */
+  .night {
+    border: 1px solid var(--n-300); border-radius: 22px; background: var(--n-0); padding: 22px 26px 22px;
+    box-shadow: 0 24px 60px -30px rgba(29,33,36,.22), 0 2px 6px rgba(29,33,36,.04);
+  }
+  .grid { display: grid; grid-template-columns: 118px repeat(4, minmax(0, 1fr)); column-gap: 16px; }
+  .rl { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--n-600); align-self: center; line-height: 16px; }
+  .rl.on { color: var(--brand-600); }
+
+  .ev { padding: 0 0 14px; opacity: .28; transition: opacity .5s ease; }
+  .ev .k { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--n-600); }
+  .ev .t { margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--n-900); }
+  .ev .w { margin-top: 3px; font-size: 13.5px; line-height: 19px; color: var(--n-700); }
+  .ev.last .t { color: var(--brand-500); }
+
+  .track { grid-column: 2 / -1; position: relative; height: 34px; }
+  .track .rail { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 4px; background: var(--n-300); }
+  .track .done { position: absolute; left: 0; top: 15px; height: 4px; border-radius: 4px; width: var(--p, 0%); background: linear-gradient(90deg, #FFB07A, #F96B18); }
+  .track .pin { position: absolute; top: 11px; left: calc(var(--i) * (100% + 16px) / 4); width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--n-400); transition: box-shadow .4s, background .4s; }
+  .track .pin.hit { background: var(--brand-500); box-shadow: 0 0 0 4px rgba(249,107,24,.18); }
+  .walker { position: absolute; top: -9px; left: var(--p, 0%); width: 52px; height: 52px; margin-left: -26px; filter: drop-shadow(0 6px 10px rgba(249,107,24,.35)); }
+  .walker svg { width: 100%; height: 100%; animation: hop .5s ease-in-out infinite; }
+  .walker.rest svg { animation: none; }
+  @keyframes hop { 50% { transform: translateY(-3px) rotate(3deg); } }
+  .ends { grid-column: 2 / -1; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--n-600); margin-top: 2px; }
+  .track-l { align-self: center; }
+
+  .out { margin-top: 12px; border-radius: 13px; padding: 11px 13px; font-size: 13.5px; line-height: 19px; display: flex; gap: 9px; align-items: flex-start; opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.2,1); min-height: 62px; }
+  .out svg { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 2px; }
+  .out.now { color: var(--n-600); border: 1px dashed var(--n-400); background: var(--n-warm); }
+  .out.ga { color: var(--n-900); font-weight: 700; background: linear-gradient(135deg, #FFF1E6, #FEF5F0); border: 1px solid #F9C6A3; transition-delay: .35s; }
+  .out.ga.gold { background: linear-gradient(135deg, #FFF3D1, #FFF9EA); border-color: #EFC56A; }
+
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--r, 0ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .foot { font-size: 12px; color: var(--n-600); text-align: right; margin-top: -8px; }
+
+  .toast { position: fixed; left: 50%; top: 22px; transform: translate(-50%, -80px); background: var(--n-900); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 10px; transition: transform .35s cubic-bezier(.2,.8,.2,1); z-index: 9; }
+  .toast.on { transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+  <div class="top rise">
+    <div class="brand">MoeGo · Growth Agent</div>
+    <div class="biz">KLOS Fine Pet Salon · Alpharetta</div>
+  </div>
+
+  <main>
+    <section class="head">
+      <div>
+        <div class="eyebrow rise" style="--r:80ms">One client, start to finish</div>
+        <h1 class="rise" style="--r:160ms">From first hello<br><em>to member.</em></h1>
+        <p class="sub rise" style="--r:260ms"><b>42 of your last 67 website inquiries never got a reply.</b> Growth Agent picks each one up and stays with them, visit after visit, until they’re yours for good.</p>
+      </div>
+      <div class="cta-col rise" style="--r:360ms">
+        <button class="cta" id="cta" type="button"><span id="ctaT">Turn on Growth Agent</span><span class="arr">→</span></button>
+      </div>
+    </section>
+
+    <section class="night rise" style="--r:460ms">
+      <div class="grid" id="grid">
+        <div></div>
+        <div class="ev" data-c="0"><div class="k">Day 1</div><div class="t">New lead</div><div class="w">Starts booking online at 6:37 PM</div></div>
+        <div class="ev" data-c="1"><div class="k">Week 1</div><div class="t">First visit</div><div class="w">Their first groom goes well</div></div>
+        <div class="ev" data-c="2"><div class="k">Week 6</div><div class="t">Regular</div><div class="w">Due for the next groom</div></div>
+        <div class="ev last" data-c="3"><div class="k">Month 6</div><div class="t">Member</div><div class="w">Still booking one visit at a time</div></div>
+
+        <div class="rl track-l">One client</div>
+        <div class="track" id="track">
+          <div class="rail"></div><div class="done"></div>
+          <i class="pin" style="--i:0"></i><i class="pin" style="--i:1"></i><i class="pin" style="--i:2"></i><i class="pin" style="--i:3"></i>
+          <div class="walker" id="walker"></div>
+        </div>
+        <div></div>
+        <div class="ends"><span>A stranger</span><span>Yours for good</span></div>
+
+        <div class="rl">Today</div>
+        <div class="out now" data-c="0"><span>Waits until morning for a reply</span></div>
+        <div class="out now" data-c="1"><span>Goes home with nothing booked</span></div>
+        <div class="out now" data-c="2"><span>Comes back if they remember</span></div>
+        <div class="out now" data-c="3"><span>Nobody offers a membership</span></div>
+
+        <div class="rl on">With Growth Agent</div>
+        <div class="out ga" data-c="0"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.4l3.2 3.2L13 4.6" stroke="#F96B18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replies in minutes and offers a time</span></div>
+        <div class="out ga" data-c="1"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.4l3.2 3.2L13 4.6" stroke="#F96B18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Says thanks and books visit two</span></div>
+        <div class="out ga" data-c="2"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.4l3.2 3.2L13 4.6" stroke="#F96B18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Holds their usual slot and invites them back</span></div>
+        <div class="out ga gold" data-c="3"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.4l3.2 3.2L13 4.6" stroke="#F96B18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Invites them to become a member</span></div>
+      </div>
+    </section>
+    <div class="foot rise" style="--r:560ms">An illustration of one client’s path, based on what your data shows.</div>
+  </main>
+
+  <div class="toast" id="toast">Next in the demo: Growth Agent scans the business</div>
+
+<script>
+  const MASCOT_SVG = `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="35" r="23" fill="#FFFDF9"/><ellipse cx="16.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(-18 16.5 24.5)" fill="#F96B18"/><ellipse cx="47.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(18 47.5 24.5)" fill="#F96B18"/><circle cx="32" cy="35" r="17.5" fill="#FFA166"/><ellipse cx="32" cy="39.5" rx="11.2" ry="8.4" fill="#FFF8F3"/><path d="M23.5 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/><path d="M35.9 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/><circle cx="21.4" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/><circle cx="42.6" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/><ellipse cx="32" cy="36" rx="3.1" ry="2.2" fill="#1D2124"/><path d="M28.4 39.8c1.4 2.3 5.8 2.3 7.2 0" stroke="#1D2124" stroke-width="2.2" stroke-linecap="round"/><path d="M23 50.2c2.8 2.2 6 3.2 9 3.2s6.2-1 9-3.2l-2.6-2.4c-2 1.2-4.2 1.8-6.4 1.8s-4.4-.6-6.4-1.8L23 50.2z" fill="#07AB4C"/><circle cx="32" cy="51.6" r="2.1" fill="#FFC553"/></svg>`;
+  const walker = document.getElementById('walker');
+  walker.innerHTML = MASCOT_SVG;
+
+  const track = document.getElementById('track');
+  const grid = document.getElementById('grid');
+  const pins = [...track.querySelectorAll('.pin')];
+  const STOPS = [1, 26, 51, 76]; // each pin sits at the left edge of its column
+  const DURATION = 7200; // one pass along the journey
+  let raf = 0;
+
+  function setCol(i, on) {
+    grid.querySelectorAll(`[data-c="${i}"]`).forEach(el => {
+      if (el.classList.contains('ev')) el.style.opacity = on ? 1 : '';
+      else { el.style.opacity = on ? 1 : ''; el.style.transform = on ? 'none' : ''; }
+    });
+    pins[i].classList.toggle('hit', on);
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    STOPS.forEach((_, i) => setCol(i, false));
+    walker.classList.remove('rest');
+    const t0 = performance.now();
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / DURATION);
+      const pct = p * 100;
+      track.style.setProperty('--p', pct + '%');
+      STOPS.forEach((st, i) => { if (pct >= st) setCol(i, true); });
+      if (p < 1) raf = requestAnimationFrame(tick); else walker.classList.add('rest');
+    })(t0);
+  }
+  setTimeout(play, 1100);
+
+  const cta = document.getElementById('cta'), toast = document.getElementById('toast');
+  cta.addEventListener('click', () => {
+    toast.classList.add('on');
+    document.getElementById('ctaT').textContent = 'Following your clients…';
+    setTimeout(() => { toast.classList.remove('on'); document.getElementById('ctaT').textContent = 'Turn on Growth Agent'; }, 2400);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot 页 · 3 种变型</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; background: #1D2124; }
+  .bar { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 8px 14px; color: #fff; }
+  .pick { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.12); }
+  .pick button { height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: rgba(255,255,255,.75); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pick button.on { background: #fff; color: #1D2124; }
+  .claim { font-size: 12.5px; line-height: 18px; color: rgba(255,255,255,.82); }
+  .claim b { color: #fff; }
+  iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="pick">
+    <button data-v="a" type="button">A</button>
+    <button data-v="b" type="button">B</button>
+    <button data-v="c" type="button">C</button>
+  </div>
+  <div class="claim" id="claim"></div>
+</div>
+<iframe id="frame" title="Autopilot variant"></iframe>
+<script>
+  const CLAIMS = {
+    a: ['一句话清单', '赌的是：老板读得懂句子，读不懂流程图。五件事各用一句大白话说完，人名单点开才出现。'],
+    b: ['一张图看完', '赌的是：流程和名单本来是一回事。把人直接放在他所在的那一步里，不用再对照两块内容。'],
+    c: ['做了什么', '赌的是：老板关心的是“它替我干了什么”，不是它怎么搭的。按时间列出每一次联系，规则缩成一行。']
+  };
+  function go(v) {
+    if (!CLAIMS[v]) v = 'a';
+    document.getElementById('frame').src = v + '.html';
+    document.getElementById('claim').innerHTML = '<b>变型 ' + v.toUpperCase() + ' · ' + CLAIMS[v][0] + '</b>　' + CLAIMS[v][1];
+    document.querySelectorAll('.pick button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+  }
+  document.querySelector('.pick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+  go(location.hash.slice(1) || 'a');
+</script>
+</body>
+</html>

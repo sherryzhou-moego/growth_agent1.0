@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Agent · Opening B — The new hire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0;
+    --success-500: #07AB4C;
+    --n-0: #FFFFFF; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font-mg); color: var(--n-800);
+    -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1;
+    display: flex; flex-direction: column; min-height: 100vh; overflow: hidden;
+    background:
+      radial-gradient(620px 620px at 76% 52%, #FFD9BB 0%, rgba(255,217,187,0) 70%),
+      radial-gradient(500px 400px at 96% 4%, rgba(156,104,255,.10), transparent 70%),
+      linear-gradient(180deg, #FFF9F4 0%, #FFF1E6 100%);
+  }
+  button { font: inherit; border: 0; cursor: pointer; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px 0; position: relative; z-index: 3; }
+  .brand { font-weight: 800; font-size: 14px; color: var(--n-900); }
+  .biz { font-size: 12.5px; font-weight: 600; color: #9A7B66; }
+
+  main {
+    flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 48px;
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 40px; align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border-radius: 99px;
+    background: #fff; border: 1px solid #F6D9C4; font-size: 12.5px; font-weight: 700; color: var(--n-900);
+  }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-500); box-shadow: 0 0 0 0 rgba(7,171,76,.5); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(7,171,76,0); } 100% { box-shadow: 0 0 0 0 rgba(7,171,76,0); } }
+
+  h1 {
+    margin: 18px 0 0; font-weight: 800; color: var(--n-900); letter-spacing: -.038em;
+    font-size: clamp(42px, 7.6vh, 60px); line-height: 1.04;
+  }
+  h1 .num { color: var(--brand-500); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  h1 span.l { display: block; white-space: nowrap; }
+  .sub { margin: 18px 0 0; font-size: 16.5px; line-height: 26px; color: var(--n-700); max-width: 500px; }
+  .sub b { color: var(--n-900); font-weight: 700; }
+
+  .cta {
+    margin-top: clamp(20px, 3.6vh, 30px);
+    height: 54px; padding: 0 26px; border-radius: 15px; background: var(--brand-500); color: #fff;
+    font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px;
+    box-shadow: 0 12px 26px -8px rgba(249,107,24,.6), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .18s ease, background .18s ease;
+  }
+  .cta:hover { background: var(--brand-600); transform: translateY(-1px); }
+  .cta .arr { transition: transform .18s ease; }
+  .cta:hover .arr { transform: translateX(4px); }
+
+  .job { display: flex; gap: 0; margin-top: clamp(20px, 4vh, 36px); padding-top: clamp(14px, 2.6vh, 20px); border-top: 1px solid #F3DCCB; max-width: 580px; }
+  .job div { flex: 1; padding-right: 18px; }
+  .job div + div { padding-left: 18px; border-left: 1px solid #F3DCCB; }
+  .job .k { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #B58E76; }
+  .job .v { margin-top: 4px; font-size: 14px; line-height: 19px; font-weight: 700; color: var(--n-900); }
+
+  /* ── right: the hire ── */
+  .stage { position: relative; height: min(620px, 82vh); display: grid; place-items: center; }
+  .lanyard { position: absolute; top: -40px; left: 50%; width: 220px; height: 200px; margin-left: -110px; pointer-events: none; }
+  .hang { position: relative; transform-origin: 50% -150px; animation: sway 6s ease-in-out infinite; margin-top: 60px; }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+  .badge {
+    width: 300px; background: #fff; border-radius: 26px; padding: 14px 14px 20px; position: relative;
+    box-shadow: 0 40px 70px -30px rgba(160,74,14,.45), 0 4px 14px rgba(160,74,14,.08), inset 0 0 0 1px rgba(246,217,196,.9);
+  }
+  .badge::before { content: ""; position: absolute; top: 12px; left: 50%; width: 56px; height: 10px; margin-left: -28px; border-radius: 6px; background: #F3E3D7; box-shadow: inset 0 1px 2px rgba(0,0,0,.12); z-index: 2; }
+  .photo {
+    height: 232px; border-radius: 16px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #FFE9D6 0%, #FFCFA6 100%);
+    display: grid; place-items: end center;
+  }
+  .photo svg { width: 216px; height: 216px; margin-bottom: -8px; animation: bob 4.5s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .staff { position: absolute; left: 12px; top: 30px; font-size: 10.5px; font-weight: 800; letter-spacing: .16em; color: #B5622A; }
+  .b-name { margin: 16px 6px 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--n-900); }
+  .b-role { margin: 2px 6px 0; font-size: 13px; font-weight: 600; color: var(--n-600); }
+  .b-rows { margin: 14px 6px 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 12.5px; }
+  .b-rows dt { color: var(--n-600); }
+  .b-rows dd { margin: 0; font-weight: 700; color: var(--n-900); text-align: right; }
+
+  /* texts it takes over */
+  .bub {
+    position: absolute; max-width: 214px; padding: 10px 13px 9px; border-radius: 16px 16px 16px 5px; background: #fff;
+    font-size: 13px; line-height: 18px; color: var(--n-800); font-weight: 500;
+    box-shadow: 0 16px 34px -16px rgba(160,74,14,.4), inset 0 0 0 1px rgba(246,217,196,.8);
+    opacity: 0; animation: bub 9s ease-in-out infinite; animation-delay: var(--d);
+  }
+  .bub.r { border-radius: 16px 16px 5px 16px; }
+  .bub small { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--success-500); }
+  .bub small svg { width: 12px; height: 12px; }
+  .bub small span { color: var(--n-600); font-weight: 600; }
+  @keyframes bub {
+    0% { opacity: 0; transform: translateY(16px) scale(.94); }
+    6%, 62% { opacity: 1; transform: translateY(0) scale(1); }
+    70%, 100% { opacity: 0; transform: translateY(-14px) scale(.98); }
+  }
+  .b1 { left: -66px; top: 17%; --d: .9s; }
+  .b2 { right: -44px; top: 47%; --d: 3.1s; }
+  .b3 { left: -70px; bottom: 13%; --d: 5.3s; }
+
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--r, 0ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .drop { opacity: 0; animation: drop 1s cubic-bezier(.3,1.3,.5,1) .25s forwards; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-80px); } to { opacity: 1; transform: none; } }
+
+  .toast { position: fixed; left: 50%; top: 22px; transform: translate(-50%, -80px); background: var(--n-900); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 10px; transition: transform .35s cubic-bezier(.2,.8,.2,1); z-index: 9; }
+  .toast.on { transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .rise, .drop, .bub, .hang, .photo svg { animation: none !important; opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+  <div class="top rise">
+    <div class="brand">MoeGo · Growth Agent</div>
+    <div class="biz">KLOS Fine Pet Salon · Alpharetta</div>
+  </div>
+
+  <main>
+    <section>
+      <div class="eyebrow rise" style="--r:80ms"><i></i>Kevin, your new hire can start today</div>
+      <h1 class="rise" style="--r:180ms"><span class="l">You sent <span class="num" id="num">0</span> texts</span><span class="l">by hand.</span><span class="l">Hand them over.</span></h1>
+      <p class="sub rise" style="--r:280ms">That’s your last 8 weeks. Growth Agent takes the follow-ups, the replies and the rebooking off your phone, and <b>only comes to you when it needs you</b>.</p>
+      <button class="cta rise" style="--r:360ms" id="cta" type="button"><span id="ctaT">Meet your Growth Agent</span><span class="arr">→</span></button>
+
+      <div class="job rise" style="--r:480ms">
+        <div><div class="k">Day one</div><div class="v">Learns your clients, notes and calendar</div></div>
+        <div><div class="k">Every day</div><div class="v">Runs the routine on Autopilot</div></div>
+        <div><div class="k">Every week</div><div class="v">Reports back what it did</div></div>
+      </div>
+    </section>
+
+    <section class="stage" aria-hidden="true">
+      <svg class="lanyard drop" viewBox="0 0 220 200" fill="none">
+        <path d="M30 0 L104 150" stroke="#F96B18" stroke-width="13" stroke-linecap="round"/>
+        <path d="M190 0 L116 150" stroke="#EA661F" stroke-width="13" stroke-linecap="round"/>
+        <rect x="98" y="140" width="24" height="34" rx="7" fill="#C8CBD2"/>
+        <rect x="104" y="162" width="12" height="20" rx="5" fill="#888C95"/>
+      </svg>
+      <div class="drop">
+        <div class="hang">
+          <div class="badge">
+            <div class="photo"><span class="staff">STAFF</span><span id="mascot"></span></div>
+            <div class="b-name">Growth Agent</div>
+            <div class="b-role">Client follow-up · KLOS Fine Pet Salon</div>
+            <dl class="b-rows">
+              <dt>Shift</dt><dd>Every day, after hours too</dd>
+              <dt>Reports to</dt><dd>Kevin</dd>
+              <dt>Days off</dt><dd>None</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="bub b1">Thanks for reaching out! We have Thursday morning open. Want it?
+        <small><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4l2.6 2.6L10 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sent <span>· new website inquiry, 6:38 PM</span></small>
+      </div>
+      <div class="bub r b2">It’s been 6 weeks since the last groom. Shall I hold your usual slot?
+        <small><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4l2.6 2.6L10 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sent <span>· a regular who is due</span></small>
+      </div>
+      <div class="bub b3">Want to make this a standing appointment, every 4 weeks?
+        <small><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4l2.6 2.6L10 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sent <span>· after today’s visit</span></small>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Next in the demo: Growth Agent scans the business</div>
+
+<script>
+  const MASCOT_SVG = `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="35" r="23" fill="#FFFDF9"/><ellipse cx="16.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(-18 16.5 24.5)" fill="#F96B18"/><ellipse cx="47.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(18 47.5 24.5)" fill="#F96B18"/><circle cx="32" cy="35" r="17.5" fill="#FFA166"/><ellipse cx="32" cy="39.5" rx="11.2" ry="8.4" fill="#FFF8F3"/><path d="M23.5 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/><path d="M35.9 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/><circle cx="21.4" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/><circle cx="42.6" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/><ellipse cx="32" cy="36" rx="3.1" ry="2.2" fill="#1D2124"/><path d="M28.4 39.8c1.4 2.3 5.8 2.3 7.2 0" stroke="#1D2124" stroke-width="2.2" stroke-linecap="round"/><path d="M23 50.2c2.8 2.2 6 3.2 9 3.2s6.2-1 9-3.2l-2.6-2.4c-2 1.2-4.2 1.8-6.4 1.8s-4.4-.6-6.4-1.8L23 50.2z" fill="#07AB4C"/><circle cx="32" cy="51.6" r="2.1" fill="#FFC553"/><path d="M53.5 7l1.7 4.6L59.8 13.3l-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7L53.5 7z" fill="#9C68FF"/><path d="M11 10.5l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1 1-2.7z" fill="#FFC553"/></svg>`;
+  document.getElementById('mascot').innerHTML = MASCOT_SVG;
+
+  const N = { ownerTexts: 1109 }; // texts Kevin sent himself, last 8 weeks
+  const num = document.getElementById('num');
+  setTimeout(() => {
+    const t0 = performance.now(), ms = 1600;
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      num.textContent = Math.round(N.ownerTexts * e).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }, 350);
+
+  const cta = document.getElementById('cta'), toast = document.getElementById('toast');
+  cta.addEventListener('click', () => {
+    toast.classList.add('on');
+    document.getElementById('ctaT').textContent = 'Getting to know your salon…';
+    setTimeout(() => { toast.classList.remove('on'); document.getElementById('ctaT').textContent = 'Meet your Growth Agent'; }, 2400);
+  });
+</script>
+</body>
+</html>

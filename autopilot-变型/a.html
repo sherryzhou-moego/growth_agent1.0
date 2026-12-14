@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot · Variant A</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .col { max-width: 880px; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+  .rows { display: flex; flex-direction: column; gap: 8px; }
+  .row { border: 1px solid var(--n-300); border-radius: 12px; background: var(--n-0); }
+  .row.open { border-color: var(--n-900); box-shadow: 0 0 0 1px var(--n-900); }
+  .row.off .row-text, .row.off .row-count { opacity: .5; }
+  .row-head { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+  .row-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; text-align: left; }
+  .chev { flex: 0 0 14px; width: 14px; margin-top: 2px; font-size: 11px; color: var(--n-600); transition: transform 150ms ease-out; }
+  .row.open .chev { transform: rotate(90deg); }
+  .row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .row-name { font-size: 11.5px; line-height: 16px; font-weight: 700; color: var(--n-600); }
+  .row-when { font-size: 15px; line-height: 21px; font-weight: 700; color: var(--n-900); }
+  .row-plain { font-size: 13.5px; line-height: 20px; color: var(--n-700); }
+  .row-count { flex: 0 0 auto; text-align: right; font-size: 12.5px; color: var(--n-600); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .row-count b { font-size: 13.5px; color: var(--n-900); }
+  .row-body { border-top: 1px solid var(--n-200); padding: 12px 16px 14px 40px; display: flex; flex-direction: column; gap: 10px; }
+  .body-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .body-title { font-size: 13px; font-weight: 700; color: var(--n-900); }
+  .person { display: grid; grid-template-columns: 28px minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 1.1fr); gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--n-200); font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .person:first-child { border-top: 0; }
+  .person .nx { color: var(--n-600); text-align: right; }
+  .person .nx.ok { color: var(--success-600); font-weight: 700; }
+  .more { padding-top: 8px; font-size: 12.5px; color: var(--n-600); }
+  .body-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--n-600); }
+  .empty { padding: 10px 0; font-size: 13px; color: var(--n-600); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+  let open = 'lead';
+  const tab = {};   // per task: 'in' | 'done'
+
+  function personLine(p) {
+    const e = isDone(p) ? p.events[p.events.length - 2] : last(p);
+    const next = p.needs ? `<span class="tag amber">Needs you</span>` : isDone(p) ? esc(p.outcome) : esc(nextText(p));
+    return `<div class="person">${avatar(p)}${who(p)}<span>${esc(e.when)} · ${esc(e.what)}</span><span class="nx ${isDone(p) && !/Opted/.test(p.outcome) ? 'ok' : ''}">${next}</span></div>`;
+  }
+
+  function body(t) {
+    const which = tab[t.id] || 'in';
+    const list = which === 'in' ? inProg(t) : done(t);
+    const more = which === 'in' ? t.moreIn : t.moreDone;
+    return `<div class="row-body">
+      <div class="body-top">
+        <span class="body-title">Who I’m working with</span>
+        <div class="seg-group">
+          <button class="seg-btn ${which === 'in' ? 'active' : ''}" data-tab="in" type="button">In progress (${nIn(t)})</button>
+          <button class="seg-btn ${which === 'done' ? 'active' : ''}" data-tab="done" type="button">Done (${nDone(t)})</button>
+        </div>
+      </div>
+      <div>${list.length ? list.map(personLine).join('') : `<div class="empty">Nobody here yet.</div>`}
+        ${more ? `<div class="more">+${more} more</div>` : ''}
+        ${t.pool && which === 'in' ? `<div class="more">${t.pool.n} more ${esc(t.pool.label)} · ${esc(t.pool.note)}</div>` : ''}
+      </div>
+      <div class="body-foot"><span>Started Monday. First results come in your weekly report.</span><button class="link" type="button">Change how this works →</button></div>
+    </div>`;
+  }
+
+  function row(t) {
+    const isOpen = open === t.id, need = needsYou(t);
+    return `<section class="row ${isOpen ? 'open' : ''} ${ON[t.id] ? '' : 'off'}" data-id="${t.id}">
+      <div class="row-head">
+        <button class="row-main" data-open="${t.id}" type="button" aria-expanded="${isOpen}">
+          <span class="chev">▸</span>
+          <span class="row-text"><span class="row-name">${esc(t.name)}</span><span class="row-when">${esc(t.when)}</span><span class="row-plain">${esc(t.plain)}</span></span>
+        </button>
+        <span class="row-count">${need ? `<span class="tag amber">${need} needs you</span>` : ''}${ON[t.id] ? `<span><b>${nIn(t)}</b> in progress</span>` : ''}</span>
+        ${switchHtml(t.id)}
+      </div>
+      ${isOpen ? body(t) : ''}
+    </section>`;
+  }
+
+  function render() {
+    const whyOpen = document.getElementById('why') && !document.getElementById('why').classList.contains('hidden');
+    document.getElementById('app').innerHTML = shell(`<div class="col">
+      <div><h1 class="h-page">Autopilot</h1><p class="h-sub">Five things Growth Agent does for you every day. You set these once.</p></div>
+      <div class="rows">${TASKS.map(row).join('')}</div>
+      ${footHtml()}
+    </div>`);
+    if (whyOpen) document.getElementById('why').classList.remove('hidden');
+  }
+
+  document.addEventListener('click', e => {
+    const sw = e.target.closest('[data-switch]');
+    if (sw) { ON[sw.dataset.switch] = !ON[sw.dataset.switch]; return render(); }
+    const op = e.target.closest('[data-open]');
+    if (op) { open = open === op.dataset.open ? null : op.dataset.open; return render(); }
+    const tb = e.target.closest('[data-tab]');
+    if (tb) { tab[tb.closest('.row').dataset.id] = tb.dataset.tab; return render(); }
+    if (e.target.closest('[data-why]')) document.getElementById('why').classList.toggle('hidden');
+  });
+  render();
+</script>
+</body>
+</html>

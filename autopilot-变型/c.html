@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot · Variant C</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .grid { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { display: flex; flex-direction: column; gap: 6px; }
+  .side-label { padding: 0 2px 2px; font-size: 12.5px; font-weight: 700; color: var(--n-900); }
+  .item { border: 1px solid var(--n-300); border-radius: 10px; background: var(--n-0); display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+  .item:hover { background: var(--n-warm); }
+  .item.on { border-color: var(--n-900); box-shadow: 0 0 0 1px var(--n-900); }
+  .item-main { flex: 1; min-width: 0; padding: 10px 0 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .item-name { font-size: 13.5px; line-height: 19px; font-weight: 700; color: var(--n-900); }
+  .item-res { font-size: 12px; color: var(--n-600); }
+  .item.off .item-name { color: var(--n-600); }
+  .item .switch { font-size: 0; gap: 0; }
+
+  .main { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 820px; }
+  .sum { font-size: 17px; line-height: 25px; font-weight: 600; color: var(--n-700); margin: 0; }
+  .sum b { font-weight: 700; color: var(--n-900); }
+  .sum .amber { color: var(--amber-fg); background: var(--amber-bg); border-radius: 6px; padding: 1px 7px; font-weight: 700; }
+  .how { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--n-400); }
+  .how > b { font-weight: 700; color: var(--n-600); margin-right: 4px; }
+  .how > span { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--n-300); background: var(--n-0); display: inline-flex; align-items: center; font-weight: 700; color: var(--n-800); }
+  .how > span:first-of-type { background: var(--n-warm); }
+  .how .link { margin-left: auto; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--n-700); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--success-500); }
+  .live b { color: var(--success-600); }
+
+  .feed { border: 1px solid var(--n-300); border-radius: 12px; overflow: hidden; }
+  .day { padding: 8px 16px; background: var(--n-warm); font-size: 12px; font-weight: 700; color: var(--n-600); border-top: 1px solid var(--n-200); }
+  .day:first-child { border-top: 0; }
+  .ev { display: grid; grid-template-columns: 64px 62px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 16px; border-top: 1px solid var(--n-200); font-size: 13px; line-height: 19px; color: var(--n-700); }
+  .ev-time { font-size: 12px; font-weight: 600; color: var(--n-600); white-space: nowrap; }
+  .kind { justify-self: start; }
+  .ev-task { font-size: 12px; color: var(--n-600); }
+  .ev-next { font-size: 12.5px; color: var(--n-600); text-align: right; white-space: nowrap; }
+  .empty { padding: 22px 16px; font-size: 13px; color: var(--n-600); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+  let cur = 'all', show = 'all';   // show: all | in | done
+  const KIND = { lead: ['New', 'neutral'], call: ['Call', 'neutral'], text: ['Text', 'neutral'], email: ['Email', 'neutral'], done: ['Done', 'success'] };
+  const DAYS = { Wed: 'Today · Wednesday', Tue: 'Yesterday · Tuesday', Mon: 'Monday' };
+
+  function events() {
+    const out = [];
+    TASKS.filter(t => ON[t.id] && (cur === 'all' || t.id === cur)).forEach(t => t.people.forEach(p => {
+      if (show === 'in' && isDone(p)) return;
+      if (show === 'done' && !isDone(p)) return;
+      p.events.forEach((e, i) => out.push({ t, p, e, isLast: i === p.events.length - 1 }));
+    }));
+    return out.sort((a, b) => stamp(b.e.when) - stamp(a.e.when));
+  }
+
+  function feed() {
+    const evs = events();
+    if (!evs.length) return `<div class="feed"><div class="empty">${cur !== 'all' && !ON[cur] ? 'This task is paused. Nothing is going out.' : 'Nothing here yet.'}</div></div>`;
+    let day = '', html = '';
+    evs.forEach(({ t, p, e, isLast }) => {
+      const d = e.when.slice(0, 3);
+      if (d !== day) { day = d; html += `<div class="day">${DAYS[d]}</div>`; }
+      const [label, tone] = e.kind === 'done' && /Opted|not to be/.test(e.what) ? ['Closed', 'neutral'] : KIND[e.kind];
+      const right = !isLast ? '' : p.needs ? `<span class="tag amber">Needs you</span>` : p.next ? `${esc(nextText(p))}` : '';
+      html += `<div class="ev">
+        <span class="ev-time">${esc(e.when.slice(4))}</span>
+        <span class="tag ${tone} kind">${label}</span>
+        <span>${who(p)} — ${esc(e.what)}${cur === 'all' ? ` <span class="ev-task">· ${esc(t.name)}</span>` : ''}</span>
+        <span class="ev-next">${right}</span>
+      </div>`;
+    });
+    return `<div class="feed">${html}</div>`;
+  }
+
+  function item(id, name, res, sw) {
+    return `<div class="item ${cur === id ? 'on' : ''} ${id !== 'all' && !ON[id] ? 'off' : ''}">
+      <button class="item-main" data-task="${id}" type="button"><span class="item-name">${esc(name)}</span><span class="item-res">${res}</span></button>${sw}
+    </div>`;
+  }
+
+  function render() {
+    const live = TASKS.filter(t => ON[t.id]);
+    const reached = live.reduce((n, t) => n + nIn(t) + nDone(t), 0);
+    const finished = live.reduce((n, t) => n + nDone(t), 0);
+    const need = live.reduce((n, t) => n + needsYou(t), 0);
+    const t = TASKS.find(x => x.id === cur);
+    const whyOpen = document.getElementById('why') && !document.getElementById('why').classList.contains('hidden');
+    const how = t ? `<div class="how"><b>How it works</b><span>${esc(t.trigger)}</span>${t.steps.map(s => `→<span>${esc(s.name)}</span>`).join('')}→<span>${esc(t.doneName)}</span><button class="link" type="button">Change how this works →</button></div>` : '';
+    document.getElementById('app').innerHTML = shell(`
+      <div><h1 class="h-page">Autopilot</h1><p class="h-sub">Everything Growth Agent has done for you, newest first.</p></div>
+      <div class="grid">
+        <div class="side">
+          <div class="side-label">Show</div>
+          ${item('all', 'Everything', `${live.length} of ${TASKS.length} running`, '')}
+          ${TASKS.map(x => item(x.id, x.name, ON[x.id] ? esc(x.result) : 'Paused', switchHtml(x.id))).join('')}
+        </div>
+        <div class="main">
+          <p class="sum">Since Monday I’ve reached <b>${reached} people</b>. <b>${finished}</b> booked, rated or joined.${need ? ` <span class="amber">${need} needs you</span>` : ''}</p>
+          ${how}
+          <div class="bar">
+            <span class="live"><i></i><b>Live</b> ${NOW}</span>
+            <div class="seg-group">
+              <button class="seg-btn ${show === 'all' ? 'active' : ''}" data-show="all" type="button">All</button>
+              <button class="seg-btn ${show === 'in' ? 'active' : ''}" data-show="in" type="button">In progress</button>
+              <button class="seg-btn ${show === 'done' ? 'active' : ''}" data-show="done" type="button">Done</button>
+            </div>
+          </div>
+          ${feed()}
+          ${footHtml()}
+        </div>
+      </div>`);
+    if (whyOpen) document.getElementById('why').classList.remove('hidden');
+  }
+
+  document.addEventListener('click', e => {
+    const sw = e.target.closest('[data-switch]');
+    if (sw) { ON[sw.dataset.switch] = !ON[sw.dataset.switch]; return render(); }
+    const tk = e.target.closest('[data-task]');
+    if (tk) { cur = tk.dataset.task; return render(); }
+    const sh = e.target.closest('[data-show]');
+    if (sh) { show = sh.dataset.show; return render(); }
+    if (e.target.closest('[data-why]')) document.getElementById('why').classList.toggle('hidden');
+  });
+  render();
+</script>
+</body>
+</html>
