@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Findings · 视觉方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0; --brand-200: #FFDF8F; --gold-500: #EFA51C;
+    --discover-500: #9C68FF; --success-500: #07AB4C;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-100: #F7F7F7; --n-200: #F2F3F5; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--n-0);
+    font-family: var(--font-mg); font-size: 14px; line-height: 20px; color: var(--n-800);
+    -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+  .tnum { font-feature-settings: "lnum" 1, "tnum" 1; font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── Variant switcher (not part of the design) ── */
+  .vbar {
+    position: sticky; top: 0; z-index: 10; height: 44px; padding: 0 16px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--n-900); color: #fff; font-size: 12.5px;
+  }
+  .vbar-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.1); flex: 0 0 auto; }
+  .vbar-tabs button { height: 26px; padding: 0 12px; border-radius: 6px; font-weight: 700; color: rgba(255,255,255,0.7); white-space: nowrap; }
+  .vbar-tabs button.on { background: #fff; color: var(--n-900); }
+  .vbar-claim { color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .vbar-hint { margin-left: auto; color: rgba(255,255,255,0.45); white-space: nowrap; }
+
+  .stage { padding: 20px 24px 24px; display: flex; justify-content: center; }
+
+  /* ── Shared with the main demo ── */
+  .h-page { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.44px; color: var(--n-900); }
+  .panel-sub { margin: 2px 0 0; font-size: 13.5px; color: var(--n-700); }
+  .btn { height: 36px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 700; transition: background-color 150ms ease-out; white-space: nowrap; }
+  .btn-primary { background: var(--brand-500); color: var(--n-0); }
+  .btn-primary:hover { background: var(--brand-600); }
+  .btn-xl { height: 46px; padding: 0 26px; border-radius: 10px; font-size: 15px; }
+  .mascot { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #FFF7F0 0%, #FFE5CE 100%); border: 1px solid #FAD7BE; display: flex; align-items: center; justify-content: center; }
+  .mascot svg { width: 78%; height: 78%; display: block; }
+  .hero { display: flex; align-items: center; gap: 14px; }
+  .card { width: 100%; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 12px; overflow: clip; }
+  .foot { padding: 12px 24px; border-top: 1px solid var(--n-300); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .foot-note { font-size: 12px; color: var(--n-600); }
+  .how { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--n-400); white-space: nowrap; transition: color 160ms ease-out; }
+  .how svg { width: 14px; height: 14px; stroke-width: 2.4; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .rise { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 70ms) backwards; }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+
+  /* ── 现状 (copy of the main demo) ── */
+  .v0 { max-width: 780px; }
+  .v0 .body { padding: 16px 24px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .fd-group { display: flex; flex-direction: column; gap: 5px; }
+  .fd-label { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: -0.2px; color: var(--n-900); }
+  .fd-label svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--brand-500); stroke-width: 2.2; }
+  .fd-label-meta { margin-left: auto; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--n-600); }
+  .fd-card { width: 100%; padding: 11px 14px 11px 12px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; column-gap: 14px; transition: transform 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out; }
+  .fd-card:hover, .fd-card:focus-visible { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand-500) 45%, white); box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.12); }
+  .fd-ico { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tone) 13%, white); color: var(--tone); }
+  .fd-ico.orange { --tone: var(--brand-500); }
+  .fd-ico.gold { --tone: var(--gold-500); background: color-mix(in srgb, var(--brand-200) 42%, white); }
+  .fd-ico.green { --tone: var(--success-500); }
+  .fd-ico.purple { --tone: var(--discover-500); }
+  .fd-ico.slate { --tone: var(--n-700); background: var(--n-200); }
+  .fd-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .fd-t { font-size: 14px; line-height: 19px; font-weight: 700; color: var(--n-900); }
+  .fd-b { font-size: 13.5px; line-height: 18px; color: var(--n-700); }
+  .fd-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
+  .fd-num { font-size: 26px; line-height: 28px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); white-space: nowrap; }
+  .fd-small { font-size: 12px; line-height: 16px; color: var(--n-600); white-space: nowrap; }
+  .fd-card .how span { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 200ms ease-out, opacity 160ms ease-out; }
+  .fd-card:hover .how, .fd-card:focus-visible .how { color: var(--brand-500); }
+  .fd-card:hover .how span, .fd-card:focus-visible .how span { max-width: 92px; opacity: 1; }
+
+  /* ── 方案 1 · Statement ── */
+  .v1 { max-width: 1060px; }
+  .v1 .cols { display: grid; grid-template-columns: 330px minmax(0, 1fr); }
+  .v1 .sum { padding: 24px 28px 26px; background: var(--n-warm); border-right: 1px solid var(--n-300); display: flex; flex-direction: column; }
+  .v1 .sum .h-page { margin-top: 14px; }
+  .v1 .sum .panel-sub { margin-top: 6px; line-height: 20px; }
+  .v1 .tot { margin-top: auto; padding-top: 28px; }
+  .v1 .tot-k { font-size: 12px; font-weight: 700; color: var(--n-600); }
+  .v1 .tot-n { margin-top: 4px; font-size: 76px; line-height: 76px; font-weight: 800; letter-spacing: -3px; color: var(--n-900); }
+  .v1 .tot-l { margin-top: 6px; font-size: 15px; line-height: 21px; font-weight: 700; color: var(--n-900); }
+  .v1 .tot-m { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--n-300); display: flex; align-items: baseline; gap: 8px; }
+  .v1 .tot-m b { font-size: 24px; line-height: 28px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); white-space: nowrap; }
+  .v1 .tot-m span { font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .v1 .tot-f { margin-top: 8px; font-size: 11.5px; line-height: 16px; color: var(--n-600); }
+  .v1 .led { padding: 20px 28px 12px; display: flex; flex-direction: column; }
+  .v1 .led-h { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid var(--n-900); font-size: 12px; font-weight: 700; color: var(--n-900); }
+  .v1 .led-h span:last-child { font-weight: 600; color: var(--n-600); padding-right: 30px; }
+  .v1 .led-h.g2 { margin-top: 18px; }
+  .v1 .row { width: 100%; padding: 12px 0; display: grid; grid-template-columns: 78px minmax(0, 1fr) auto 16px; column-gap: 14px; align-items: center; border-bottom: 1px solid var(--n-200); transition: background-color 160ms ease-out; }
+  .v1 .row:hover { background: var(--n-warm); }
+  .v1 .row:last-child { border-bottom: 0; }
+  .v1 .row-n { font-size: 32px; line-height: 34px; font-weight: 800; letter-spacing: -1px; color: var(--n-900); text-align: right; white-space: nowrap; }
+  .v1 .row-f { font-size: 14.5px; line-height: 20px; font-weight: 700; color: var(--n-900); }
+  .v1 .row-f, .v1 .row-t { display: block; }
+  .v1 .row-t { margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .v1 .row-t b { font-weight: 700; color: var(--n-800); }
+  .v1 .row-a { font-size: 14px; font-weight: 700; color: var(--n-900); white-space: nowrap; text-align: right; }
+  .v1 .row-a.muted { font-size: 12px; font-weight: 600; color: var(--n-600); }
+  .v1 .row .how { color: var(--n-400); }
+  .v1 .row:hover .how { color: var(--brand-500); }
+
+  /* ── 方案 2 · Journey ── */
+  .v2 { max-width: 1140px; }
+  .v2 .body { padding: 22px 28px 26px; }
+  .v2 .ends { margin-top: 24px; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--n-600); }
+  .v2 .line { margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .v2 .stop { position: relative; padding: 26px 18px 14px 0; display: flex; flex-direction: column; align-items: flex-start; border-top: 2px solid var(--n-300); }
+  .v2 .stop:last-child { padding-right: 0; }
+  .v2 .stop::before { content: ''; position: absolute; left: 0; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--n-0); border: 2px solid var(--n-400); transition: border-color 160ms ease-out, background-color 160ms ease-out; }
+  .v2 .stop:hover::before, .v2 .stop:focus-visible::before { border-color: var(--brand-500); background: var(--brand-500); }
+  .v2 .stop:last-child::after { content: ''; position: absolute; right: 0; top: -7px; width: 10px; height: 10px; border-top: 2px solid var(--n-300); border-right: 2px solid var(--n-300); transform: rotate(45deg); transform-origin: center; }
+  .v2 .st-k { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--n-600); }
+  .v2 .st-n { margin-top: 10px; font-size: 48px; line-height: 50px; font-weight: 800; letter-spacing: -1.8px; color: var(--n-900); white-space: nowrap; }
+  .v2 .st-n small { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--n-600); margin-left: 4px; }
+  .v2 .st-s { margin-top: 4px; min-height: 36px; font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .v2 .st-c { margin-top: 14px; width: 100%; flex: 1; padding: 13px 14px 12px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: flex; flex-direction: column; transition: border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out; }
+  .v2 .stop:hover .st-c, .v2 .stop:focus-visible .st-c { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand-500) 45%, white); box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.12); }
+  .v2 .st-i { font-size: 11.5px; font-weight: 700; color: var(--n-600); }
+  .v2 .st-t { margin-top: 3px; font-size: 14.5px; line-height: 20px; font-weight: 700; color: var(--n-900); }
+  .v2 .st-b { margin-top: 4px; margin-bottom: 12px; font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .v2 .st-c .how { margin-top: auto; }
+  .v2 .stop:hover .how, .v2 .stop:focus-visible .how { color: var(--brand-500); }
+
+  /* ── 方案 3 · Headline ── */
+  .v3 { max-width: 1060px; }
+  .v3 .top { padding: 16px 28px; border-bottom: 1px solid var(--n-300); }
+  .v3 .top .h-page { font-size: 18px; line-height: 24px; letter-spacing: -0.3px; }
+  .v3 .top .mascot { width: 38px; height: 38px; border-radius: 12px; }
+  .v3 .cols { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); }
+  .v3 .lead { padding: 24px 28px 22px 28px; display: flex; flex-direction: column; align-items: flex-start; border-right: 1px solid var(--n-300); }
+  .v3 .eyebrow { font-size: 12px; font-weight: 700; color: var(--n-600); }
+  .v3 .lead .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--brand-600); }
+  .v3 .lead .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-500); }
+  .v3 .lead-n { margin-top: 10px; font-size: 112px; line-height: 100px; font-weight: 800; letter-spacing: -5px; color: var(--n-900); margin-left: -5px; }
+  .v3 .lead-h { margin-top: 12px; font-size: 25px; line-height: 32px; font-weight: 700; letter-spacing: -0.6px; color: var(--n-900); }
+  .v3 .lead-p { margin-top: 14px; font-size: 15px; line-height: 22px; color: var(--n-700); max-width: 380px; }
+  .v3 .lead-p b { color: var(--n-900); font-weight: 700; }
+  .v3 .lead .how { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--n-700); }
+  .v3 .lead:hover .how { color: var(--brand-500); }
+  .v3 .rest { padding: 20px 24px 22px; display: flex; flex-direction: column; background: var(--n-warm); }
+  .v3 .tiles { margin-top: 12px; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; }
+  .v3 .tile { padding: 13px 15px 12px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: flex; flex-direction: column; align-items: flex-start; transition: border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out; }
+  .v3 .tile:hover, .v3 .tile:focus-visible { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand-500) 45%, white); box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.12); }
+  .v3 .tile-n { font-size: 30px; line-height: 32px; font-weight: 800; letter-spacing: -1.1px; color: var(--n-900); }
+  .v3 .tile-s { margin-top: 2px; font-size: 12.5px; line-height: 17px; color: var(--n-600); }
+  .v3 .tile-t { margin-top: 9px; font-size: 14.5px; line-height: 20px; font-weight: 700; color: var(--n-900); }
+  .v3 .tile-b { margin-top: 2px; margin-bottom: 8px; font-size: 13px; line-height: 18px; color: var(--n-700); }
+  .v3 .tile .how { margin-top: auto; }
+  .v3 .tile:hover .how { color: var(--brand-500); }
+
+  /* ── How it works popup (stand-in for the main demo's flow chart popup) ── */
+  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(29, 33, 36, 0.36); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .modal-card { width: 100%; max-width: 720px; background: var(--n-0); border-radius: 14px; box-shadow: 0 4px 22px -1px rgba(0,0,0,0.08), 0 0 8px 0 rgba(0,0,0,0.04); padding: 20px 22px; animation: rise 260ms ease-out; }
+  .modal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .modal-t { font-size: 17px; line-height: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--n-900); }
+  .modal-s { font-size: 13.5px; color: var(--n-700); }
+  .modal-x { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--n-600); font-size: 18px; }
+  .modal-x:hover { background: var(--n-200); }
+  .flow { margin-top: 16px; display: flex; align-items: stretch; }
+  .flow-card { flex: 1 1 0; min-width: 0; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 10px; padding: 11px 12px; }
+  .flow-card:first-child { background: var(--n-warm); }
+  .flow-name { font-size: 13px; font-weight: 700; color: var(--n-900); }
+  .flow-cond { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--n-700); }
+  .flow-arrow { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--n-400); font-size: 15px; }
+  .modal-g { margin-top: 14px; font-size: 12px; color: var(--n-600); }
+</style>
+</head>
+<body>
+
+<div class="vbar">
+  <div class="vbar-tabs" id="tabs"></div>
+  <div class="vbar-claim" id="claim"></div>
+  <div class="vbar-hint">按 0–3 切换 · 点任意任务看 How it works</div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="modal hidden" id="modal"></div>
+
+<script>
+  const MASCOT_SVG = `
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="35" r="23" fill="#FFFDF9"/>
+      <ellipse cx="16.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(-18 16.5 24.5)" fill="#F96B18"/>
+      <ellipse cx="47.5" cy="24.5" rx="6.5" ry="9.5" transform="rotate(18 47.5 24.5)" fill="#F96B18"/>
+      <circle cx="32" cy="35" r="17.5" fill="#FFA166"/>
+      <ellipse cx="32" cy="39.5" rx="11.2" ry="8.4" fill="#FFF8F3"/>
+      <path d="M23.5 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M35.9 31.6c1.2-1.9 3.4-1.9 4.6 0" stroke="#1D2124" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="21.4" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/>
+      <circle cx="42.6" cy="36.2" r="2.7" fill="#FF7357" fill-opacity="0.48"/>
+      <ellipse cx="32" cy="36" rx="3.1" ry="2.2" fill="#1D2124"/>
+      <path d="M28.4 39.8c1.4 2.3 5.8 2.3 7.2 0" stroke="#1D2124" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M23 50.2c2.8 2.2 6 3.2 9 3.2s6.2-1 9-3.2l-2.6-2.4c-2 1.2-4.2 1.8-6.4 1.8s-4.4-.6-6.4-1.8L23 50.2z" fill="#07AB4C"/>
+      <circle cx="32" cy="51.6" r="2.1" fill="#FFC553"/>
+      <path d="M53.5 7l1.7 4.6L59.8 13.3l-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7L53.5 7z" fill="#9C68FF"/>
+      <path d="M11 10.5l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1 1-2.7z" fill="#FFC553"/>
+    </svg>`;
+
+  const ICONS = {
+    star: '<path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4-4.7-4.5 6.45-.9z"/>',
+    lead: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    rebook: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M15.2 14.2a3.4 3.4 0 1 0 .5 2.6"/><path d="M15.6 12.4v2.2h-2.2"/>',
+    winback: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    loop: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>'
+  };
+  const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+
+  /* ── DATA: the same numbers and copy as the main demo's N and FLOWS[].find ── */
+  const N = { avgVisit: 137, leadsUnanswered: 42, visitsPerWeek: 55, expiring: 87, lapsed: 83, regulars: 172 };
+  // stage = where this task sits on one client's path (方案 2); waiting = people it could bring in for a visit right now (方案 1)
+  const TASKS = [
+    { id: 'lead', icon: 'lead', tone: 'orange', n: N.leadsUnanswered, big: `${N.leadsUnanswered}`, small: 'website leads never got a reply',
+      title: 'Follow up with every new lead', benefit: 'So no inquiry goes cold.', stage: 'They ask about a groom', waiting: true,
+      how: [['A new lead comes in', 'From your website, at any hour'], ['I reach out in minutes', 'Call or text, and answer their questions'], ['They book a first visit', 'Or I hand them to your team']] },
+    { id: 'review', icon: 'star', tone: 'gold', n: N.visitsPerWeek, big: `~${N.visitsPerWeek}`, small: 'visits a week to ask',
+      title: 'Ask for a review after every visit', benefit: 'More 5-star reviews, with nobody chasing.', stage: 'They come in',
+      how: [['A visit ends', 'Every completed appointment'], ['I ask how it went', 'One short text, the same day'], ['Happy clients get the review link', 'Low scores come to you first']] },
+    { id: 'rebook', icon: 'rebook', tone: 'green', n: N.expiring, big: `${N.expiring}`, small: 'regulars overdue, nothing booked',
+      title: 'Rebook clients when they’re due', benefit: 'Keep your regulars on schedule.', stage: 'They’re due again', waiting: true,
+      how: [['A regular is due', 'Past their usual interval, nothing booked'], ['I invite them back', 'With times that fit their usual slot'], ['They rebook', 'Back on schedule']] },
+    { id: 'winback', icon: 'winback', tone: 'purple', n: N.lapsed, big: `${N.lapsed}`, small: 'haven’t booked in 60+ days',
+      title: 'Win back lapsed clients', benefit: 'Bring back clients you’ve already won once.', stage: 'They go quiet', waiting: true,
+      how: [['60+ days with no visit', 'And nothing on the calendar'], ['I check in', 'A friendly call or text'], ['They book again', 'Or tell me why, and I note it']] },
+    { id: 'recurring', icon: 'repeat', tone: 'slate', n: N.regulars, big: `${N.regulars}`, small: 'regulars not on a recurring schedule',
+      title: 'Invite regulars to a recurring schedule', benefit: 'Turn repeat clients into standing appointments.', stage: 'They keep coming back',
+      how: [['A client keeps coming back', '3+ visits in 6 months'], ['I offer a standing slot', 'Their usual day and groomer'], ['They join a recurring schedule', 'No more one-off booking']] }
+  ];
+  const CADENCE = 'One contact per client every 7 days · 9 AM–7 PM only · every message has an opt-out.';
+  const TITLE = 'Based on your data, here’s how I can help';
+  const money = v => '$' + (Math.round(v / 50) * 50).toLocaleString('en-US');   // rounded to the nearest $50: it is an estimate
+  const WAITING = TASKS.filter(t => t.waiting);
+  const WAIT_N = WAITING.reduce((s, t) => s + t.n, 0);                           // 42 + 87 + 83 = 212
+  const WAIT_USD = Math.round(WAIT_N * N.avgVisit / 1000) * 1000;                // 212 × $137 = $29,044 → $29,000
+
+  const HOW = label => `<span class="how"><span>${label || 'How it works'}</span>${icon('chev')}</span>`;
+  const foot = () => `
+    <div class="foot">
+      <span class="foot-note">Nothing is sent until you turn it on.</span>
+      <button class="btn btn-primary btn-xl" type="button">Set up Autopilot →</button>
+    </div>`;
+  const hero = sub => `
+    <div class="hero">
+      <div class="mascot">${MASCOT_SVG}</div>
+      <div><h1 class="h-page">${TITLE}</h1>${sub ? `<p class="panel-sub">${sub}</p>` : ''}</div>
+    </div>`;
+
+  /* 现状 */
+  const v0 = () => `
+    <div class="card v0">
+      <div class="body">
+        ${hero('I read your clients, visits and calendar. Click any card to see how it works.')}
+        <div class="fd-group">
+          <div class="fd-label">${icon('loop')}<span>Every day, I can run these for you</span><span class="fd-label-meta tnum">${TASKS.length} ready to set up</span></div>
+          ${TASKS.map((t, i) => `
+            <button class="fd-card rise" style="--i:${i}" data-flow="${t.id}" type="button">
+              <span class="fd-ico ${t.tone}">${icon(t.icon)}</span>
+              <span class="fd-main"><span class="fd-t">${t.title}</span><span class="fd-b">${t.benefit}</span></span>
+              <span class="fd-right"><b class="fd-num tnum">${t.big}</b><span class="fd-small">${t.small}</span></span>
+              ${HOW()}
+            </button>`).join('')}
+        </div>
+      </div>
+      ${foot()}
+    </div>`;
+
+  /* 方案 1 · Statement: the number leads each line, with one total on the left */
+  const v1row = (t, i, right) => `
+    <button class="row rise" style="--i:${i}" data-flow="${t.id}" type="button">
+      <span class="row-n tnum">${t.big}</span>
+      <span>
+        <span class="row-f">${t.small}</span>
+        <span class="row-t"><b>${t.title}.</b> ${t.benefit}</span>
+      </span>
+      ${right}
+      ${HOW(' ')}
+    </button>`;
+  const v1 = () => {
+    const rest = TASKS.filter(t => !t.waiting);
+    return `
+    <div class="card v1">
+      <div class="cols">
+        <div class="sum">
+          <div class="mascot">${MASCOT_SVG}</div>
+          <h1 class="h-page">${TITLE}</h1>
+          <p class="panel-sub">I read your clients, visits and calendar. Click any line to see how it works.</p>
+          <div class="tot rise">
+            <div class="tot-k">Waiting right now</div>
+            <div class="tot-n tnum">${WAIT_N}</div>
+            <div class="tot-l">people waiting on a reply or a booking</div>
+            <div class="tot-m"><b class="tnum">≈ $${WAIT_USD.toLocaleString('en-US')}</b><span>if each books one visit</span></div>
+            <div class="tot-f tnum">${WAITING.map(t => t.n).join(' + ')} people × $${N.avgVisit}, your average visit. An estimate, not a promise.</div>
+          </div>
+        </div>
+        <div class="led">
+          <div class="led-h"><span>Waiting right now</span><span>If each books one visit</span></div>
+          ${WAITING.map((t, i) => v1row(t, i, `<span class="row-a tnum">≈ ${money(t.n * N.avgVisit)}</span>`)).join('')}
+          <div class="led-h g2"><span>Every week from here</span><span></span></div>
+          ${rest.map((t, i) => v1row(t, i + 3, `<span class="row-a muted">ongoing</span>`)).join('')}
+        </div>
+      </div>
+      ${foot()}
+    </div>`;
+  };
+
+  /* 方案 2 · Journey: five stops along one client's path */
+  const v2 = () => `
+    <div class="card v2">
+      <div class="body">
+        ${hero('One client’s path through your salon, and what’s waiting at each step today. Click a step to see how it works.')}
+        <div class="ends"><span>A stranger</span><span>Yours for good</span></div>
+        <div class="line">
+          ${TASKS.map((t, i) => `
+            <button class="stop rise" style="--i:${i}" data-flow="${t.id}" type="button">
+              <span class="st-k">${t.stage}</span>
+              <span class="st-n tnum">${t.big}</span>
+              <span class="st-s">${t.small}</span>
+              <span class="st-c">
+                <span class="st-i">I’ll run this every day</span>
+                <span class="st-t">${t.title}</span>
+                <span class="st-b">${t.benefit}</span>
+                ${HOW()}
+              </span>
+            </button>`).join('')}
+        </div>
+      </div>
+      ${foot()}
+    </div>`;
+
+  /* 方案 3 · Headline: one finding leads, the other four sit beside it */
+  const v3 = () => {
+    const [lead, ...rest] = TASKS;
+    return `
+    <div class="card v3">
+      <div class="top">${hero('')}</div>
+      <div class="cols">
+        <button class="lead rise" data-flow="${lead.id}" type="button">
+          <span class="eyebrow"><i></i>Start here</span>
+          <span class="lead-n tnum">${lead.big}</span>
+          <span class="lead-h">website leads never got a reply.</span>
+          <span class="lead-p"><b>${lead.title}.</b> ${lead.benefit}</span>
+          ${HOW('See how it works')}
+        </button>
+        <div class="rest">
+          <div class="eyebrow">And four more I can run every day</div>
+          <div class="tiles">
+            ${rest.map((t, i) => `
+              <button class="tile rise" style="--i:${i + 1}" data-flow="${t.id}" type="button">
+                <span class="tile-n tnum">${t.big}</span>
+                <span class="tile-s">${t.small}</span>
+                <span class="tile-t">${t.title}</span>
+                <span class="tile-b">${t.benefit}</span>
+                ${HOW()}
+              </button>`).join('')}
+          </div>
+        </div>
+      </div>
+      ${foot()}
+    </div>`;
+  };
+
+  const VARIANTS = [
+    { tab: '现状', claim: '现状：五行等权的任务列表，数字在最右，没有重点也没有总括。', render: v0 },
+    { tab: '1 · 账单', claim: '方案 1 账单：数字领头，先给一个总数，再逐行列出“等着的人”和“我会做的事”。', render: v1 },
+    { tab: '2 · 旅程', claim: '方案 2 旅程：沿一位客户的路径排五站，每站是“这里现在漏了多少”和“我在这一站做什么”。', render: v2 },
+    { tab: '3 · 头条', claim: '方案 3 头条：一屏一个重点，先讲最痛的 42，其余四件事收成小卡。', render: v3 }
+  ];
+
+  const stage = document.getElementById('stage'), tabs = document.getElementById('tabs'), claim = document.getElementById('claim'), modal = document.getElementById('modal');
+  let cur = Math.min(VARIANTS.length - 1, Math.max(0, Number(new URLSearchParams(location.search).get('v') ?? (location.hash.replace('#', '') || 0)) || 0));
+
+  function show(i) {
+    cur = i;
+    history.replaceState(null, '', '#' + i);
+    tabs.innerHTML = VARIANTS.map((v, k) => `<button type="button" data-v="${k}" class="${k === i ? 'on' : ''}">${v.tab}</button>`).join('');
+    claim.textContent = VARIANTS[i].claim;
+    stage.innerHTML = VARIANTS[i].render();
+    closeModal();
+  }
+  function openModal(id) {
+    const t = TASKS.find(x => x.id === id);
+    modal.innerHTML = `
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="${t.title}">
+        <div class="modal-top">
+          <div><div class="modal-t">${t.title}</div><div class="modal-s">${t.benefit}</div></div>
+          <button class="modal-x" type="button" data-close="1" aria-label="Close">×</button>
+        </div>
+        <div class="flow">${t.how.map(([a, b]) => `<div class="flow-card"><div class="flow-name">${a}</div><div class="flow-cond">${b}</div></div>`).join('<div class="flow-arrow">→</div>')}</div>
+        <div class="modal-g">${CADENCE}</div>
+      </div>`;
+    modal.classList.remove('hidden');
+  }
+  function closeModal() { modal.classList.add('hidden'); modal.innerHTML = ''; }
+
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-v]'); if (tab) return show(Number(tab.dataset.v));
+    if (e.target === modal || e.target.closest('[data-close]')) return closeModal();
+    const flow = e.target.closest('[data-flow]'); if (flow) openModal(flow.dataset.flow);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') return closeModal();
+    if (/^[0-3]$/.test(e.key)) show(Number(e.key));
+  });
+  show(cur);
+</script>
+</body>
+</html>

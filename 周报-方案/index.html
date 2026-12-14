@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly report · 3 方案 — Growth Agent demo v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0; --brand-200: #FFDF8F; --gold-500: #EFA51C;
+    --discover-500: #9C68FF; --discover-700: #644BBD; --discover-50: #FBF6FF;
+    --success-500: #07AB4C; --success-600: #0A7435; --success-50: #EDFDF5;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-100: #F7F7F7; --n-200: #F2F3F5; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-mg); font-size: 14px; line-height: 20px; color: var(--n-800); background: var(--n-0); -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  button:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  .tnum { font-feature-settings: "lnum" 1, "tnum" 1; font-variant-numeric: tabular-nums; }
+  svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+  /* ── The page's own tool bar (not part of the product) ── */
+  .tool { position: sticky; top: 0; z-index: 10; background: var(--n-900); color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .tool-tabs { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.1); }
+  .tool-tabs button { padding: 5px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.7); white-space: nowrap; }
+  .tool-tabs button[aria-pressed="true"] { background: #fff; color: var(--n-900); }
+  .tool-claim { flex: 1; min-width: 260px; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.86); }
+  .tool-claim b { color: #fff; }
+  .tool-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: rgba(255,255,255,.8); white-space: nowrap; }
+  .tool-sw i { width: 30px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.25); position: relative; transition: background-color 150ms; }
+  .tool-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 150ms; }
+  .tool-sw[aria-pressed="true"] i { background: var(--brand-500); }
+  .tool-sw[aria-pressed="true"] i::after { transform: translateX(12px); }
+
+  /* ── The stage: the Dashboard's content column (1150 px at 1440 wide, 770 px with the chat panel open) ── */
+  .stage-wrap { display: flex; justify-content: center; gap: 18px; padding: 22px 20px 60px; }
+  .stage { width: 100%; max-width: 1150px; container-type: inline-size; container-name: stage; display: flex; flex-direction: column; gap: 18px; transition: max-width 220ms ease-out; }
+  body.chat .stage { max-width: 770px; }
+  .chat-ghost { display: none; flex: 0 0 362px; border: 1px dashed var(--n-400); border-radius: 12px; align-items: center; justify-content: center; font-size: 12.5px; color: var(--n-600); min-height: 300px; align-self: stretch; }
+  body.chat .chat-ghost { display: flex; }
+  @media (max-width: 1180px) { body.chat .chat-ghost { display: none; } }
+  .page-h { font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.5px; color: var(--n-900); }
+  .ghost-note { font-size: 12px; color: var(--n-600); }
+
+  /* ── Shared product pieces (same as the main demo) ── */
+  .panel { background: var(--n-0); border: 1px solid var(--n-300); border-radius: 12px; overflow: hidden; }
+  .wr { border-top: 3px solid var(--discover-500); }
+  .wr-head { padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .title-row { display: flex; align-items: center; gap: 8px; }
+  .panel-title { font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -0.32px; color: var(--n-900); }
+  .panel-sub { margin-top: 2px; font-size: 13.5px; color: var(--n-700); }
+  .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.discover { background: var(--discover-50); color: var(--discover-700); }
+  .tag.ok { background: var(--success-50); color: var(--success-600); }
+  .tag.grey { background: var(--n-200); color: var(--n-700); }
+  .tag.you { background: var(--brand-50); color: var(--brand-600); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background-color 150ms; }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
+  .btn-secondary { background: var(--n-0); color: var(--n-800); border: 1px solid var(--n-300); }
+  .btn-secondary:hover { background: var(--n-100); }
+  .btn-primary { background: var(--brand-500); color: #fff; }
+  .btn-primary:hover { background: var(--brand-600); }
+  .link { font-weight: 700; color: var(--n-900); text-decoration: underline; text-underline-offset: 3px; }
+  .chev { font-size: 9px; color: var(--n-600); }
+  .wr-foot { padding: 10px 20px; border-top: 1px solid var(--n-200); background: var(--n-warm); font-size: 12px; color: var(--n-600); }
+  .wr-sec { border-top: 1px solid var(--n-200); padding: 14px 20px 18px; }
+  .name-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 12.5px; color: var(--n-700); }
+  .name-row b { color: var(--n-900); font-weight: 600; white-space: nowrap; }
+  .name-row span { text-align: right; }
+  .name-more { padding: 4px 0 2px; font-size: 12px; color: var(--n-600); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* the live numbers under the report (the Dashboard's own block), kept to show how the snapshot and live figures meet */
+  .live { padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+  .live-h { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; font-weight: 700; color: var(--n-600); }
+  .live-h small { font-size: 12px; font-weight: 500; }
+  .live-stat { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--n-700); }
+  .live-stat b { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--n-900); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success-500); display: inline-block; margin-right: 6px; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .since { color: var(--success-600); font-weight: 700; }
+
+  /* ── Shared by A / B / C: what needs the owner (the only orange on the card), and the way out ── */
+  .needs { margin: 0 20px 18px; border-radius: 12px; background: var(--brand-50); border: 1px solid color-mix(in srgb, var(--brand-500) 22%, white); }
+  .needs-top { display: flex; align-items: center; gap: 10px 14px; padding: 11px 12px 11px 14px; flex-wrap: wrap; }
+  .needs-n { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: var(--brand-500); color: #fff; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .needs-t { flex: 1; min-width: 200px; font-size: 13.5px; color: var(--n-800); }
+  .needs-t b { color: var(--n-900); font-weight: 700; }
+  .needs-t small { display: block; font-size: 12px; color: var(--n-700); }
+  .needs-list { padding: 0 14px 10px 48px; animation: fadeIn 220ms ease-out both; }
+  .needs-list .name-row { border-top: 1px solid color-mix(in srgb, var(--brand-500) 14%, white); }
+  .needs-list .name-row span { text-align: left; flex: 1; }
+  .needs-list .name-row b { flex: 0 0 150px; }
+  .ahead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 12px 20px; border-top: 1px solid var(--n-200); background: var(--n-warm); font-size: 12.5px; color: var(--n-700); }
+  .ahead-h { font-weight: 700; color: var(--n-900); }
+  .ahead b { color: var(--n-900); font-weight: 700; }
+  .ahead .sp { flex: 1; }
+  .ahead-next { color: var(--n-600); }
+
+  /* ── 现状 (a copy of the report as it is today) ── */
+  .wh { display: flex; align-items: stretch; gap: 28px; padding: 4px 20px 18px; }
+  .wh-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .wh-title { font-size: 20px; line-height: 34px; font-weight: 700; letter-spacing: -0.4px; color: var(--n-900); }
+  .wh-title b { font-size: 32px; font-weight: 800; letter-spacing: -1px; color: var(--success-600); white-space: nowrap; }
+  .wh-bar { height: 14px; border-radius: 999px; background: var(--brand-500); }
+  .wh-legend { font-size: 12.5px; line-height: 18px; color: var(--n-700); margin-top: -4px; }
+  .wh-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--brand-500); margin-right: 6px; }
+  .wh-legend b { display: block; padding-left: 14px; font-size: 15px; line-height: 20px; color: var(--n-900); }
+  .wh-side { flex: 0 0 276px; padding-left: 24px; border-left: 1px solid var(--n-200); display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .wh-stat { display: grid; grid-template-columns: 30px auto minmax(0, 1fr); align-items: center; gap: 0 10px; font-size: 12.5px; color: var(--n-700); }
+  .wh-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--n-200); color: var(--n-700); display: flex; align-items: center; justify-content: center; }
+  .wh-stat b { min-width: 32px; font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.4px; color: var(--n-900); }
+  .wr-recap { width: calc(100% - 40px); margin: 0 20px 16px; padding: 8px 12px; border-radius: 9px; background: color-mix(in srgb, var(--brand-200) 22%, white); display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--n-700); }
+  .wr-recap b { color: var(--n-900); }
+  .wr-title { margin-bottom: 10px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--n-600); }
+  .wr-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .wc { display: flex; min-width: 0; }
+  .wc.orange { --tone: var(--brand-500); } .wc.gold { --tone: var(--gold-500); } .wc.green { --tone: var(--success-500); } .wc.purple { --tone: var(--discover-500); } .wc.slate { --tone: var(--n-700); }
+  .wc-box { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 12px 11px 11px; border: 1px solid var(--n-300); border-radius: 12px; background: var(--n-0); }
+  .wc.open .wc-box { border-color: var(--tone); box-shadow: 0 0 0 1px var(--tone); }
+  .wc-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .fd-ico { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tone) 13%, white); color: var(--tone); }
+  .fd-ico svg { width: 14px; height: 14px; }
+  .wc-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--n-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wc-big { margin-top: 10px; font-size: 13px; line-height: 30px; color: var(--n-700); white-space: nowrap; }
+  .wc-big b { margin-right: 5px; font-size: 26px; font-weight: 700; letter-spacing: -0.6px; color: var(--n-900); }
+  .wc-bar { display: block; height: 6px; margin-top: 6px; border-radius: 999px; background: var(--n-200); overflow: hidden; }
+  .wc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tone); }
+  .wc-ends { margin-top: 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--n-800); }
+  .wc-note { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--n-600); }
+  .wc-more { grid-column: 1 / -1; }
+  .wc-people { padding: 10px 14px 8px; border-radius: 12px; background: var(--n-warm); border: 1px solid var(--n-200); animation: fadeIn 220ms ease-out both; }
+  .wc-people-h { display: block; font-size: 12px; color: var(--n-600); }
+  .wc-people-h b { color: var(--n-900); }
+  .wr-protect { margin-top: 12px; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--n-700); }
+  .wr-protect > span:nth-child(2) { flex: 1; min-width: 180px; }
+  .wr-protect b { color: var(--n-900); }
+  .wr-shield { width: 26px; height: 26px; border-radius: 8px; background: var(--success-50); color: var(--success-600); display: flex; align-items: center; justify-content: center; }
+  @container stage (max-width: 900px) { .wr-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wh { flex-direction: column; gap: 14px; } .wh-side { flex: none; flex-direction: row; gap: 24px; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--n-200); } }
+
+  /* ── D · One uplift, then what each task brought in ── */
+  .d-hero { padding: 6px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; align-items: end; }
+  .d-eyebrow { font-size: 13px; font-weight: 700; color: var(--n-600); }
+  .d-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 2px 0 4px; }
+  .d-num { font-size: 76px; line-height: 80px; font-weight: 800; letter-spacing: -3.4px; color: var(--success-600); }
+  .d-up { display: inline-flex; flex-direction: column; padding: 7px 13px 8px; border-radius: 12px; background: var(--success-50); color: var(--success-600); }
+  .d-up b { font-size: 24px; line-height: 26px; font-weight: 800; letter-spacing: -0.8px; }
+  .d-up span { font-size: 12px; line-height: 16px; font-weight: 600; }
+  .d-say { font-size: 15px; line-height: 22px; color: var(--n-700); }
+  .d-say b { color: var(--n-900); font-weight: 700; }
+  .d-pace { padding: 12px 16px 13px; border-radius: 12px; background: var(--n-warm); border: 1px solid var(--n-200); min-width: 230px; }
+  .d-pace span { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--n-600); }
+  .d-pace b { display: block; margin: 2px 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.9px; color: var(--n-900); }
+  .d-pace b small { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--n-700); }
+  .d-lift { grid-column: 1 / -1; }
+  .d-bar { display: flex; gap: 3px; height: 30px; }
+  .d-bar i { display: flex; align-items: center; padding: 0 11px; font-style: normal; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .d-bar .base { flex: 0 0 var(--base); border-radius: 8px 3px 3px 8px; background: var(--n-200); color: var(--n-700); }
+  .d-bar .add { flex: 1 1 0; border-radius: 3px 8px 8px 3px; background: var(--success-500); color: #fff; justify-content: center; transform-origin: left center; }
+  .d-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--n-600); }
+  .d-ends b { color: var(--success-600); font-weight: 700; }
+  .d-sec { border-top: 1px solid var(--n-200); padding: 14px 20px 18px; }
+  .d-sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--n-600); }
+  .d-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .d-grid > .dc { grid-column: span 2; }
+  .d-grid > .dc.big { grid-column: span 3; }
+  .dc-amt.plain { color: var(--n-900); }
+  .dc-share.none { font-weight: 600; color: var(--n-600); }
+  .dc { display: flex; flex-direction: column; min-width: 0; padding: 13px 14px 12px; border: 1px solid var(--n-300); border-radius: 12px; background: var(--n-0); transition: border-color 150ms, box-shadow 150ms; }
+  button.dc:hover { border-color: var(--n-400); box-shadow: 0 6px 18px -8px rgba(0,0,0,.14); }
+  .dc[aria-expanded="true"] { border-color: var(--n-900); box-shadow: 0 0 0 1px var(--n-900); }
+  .dc-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--n-800); }
+  .dc-top .rc-ico { width: 26px; height: 26px; }
+  .dc-top .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dc-amt { margin-top: 10px; font-size: 34px; line-height: 38px; font-weight: 800; letter-spacing: -1.3px; color: var(--success-600); }
+  .dc-what { font-size: 13.5px; font-weight: 700; color: var(--n-900); }
+  .dc-share { display: flex; align-items: center; gap: 8px; margin: 9px 0 9px; font-size: 12px; font-weight: 700; color: var(--n-700); }
+  .dc-share span { flex: 1; height: 6px; border-radius: 999px; background: var(--n-200); overflow: hidden; }
+  .dc-share i { display: block; height: 100%; border-radius: inherit; background: var(--success-500); }
+  .dc-fun { font-size: 12.5px; line-height: 18px; color: var(--n-800); font-weight: 600; }
+  .dc-was { margin-top: 2px; font-size: 12px; line-height: 17px; color: var(--n-600); }
+  .dc-side { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-width: 0; }
+  .dc.sm { padding: 11px 13px 10px; }
+  .dc.sm .dc-n { margin-top: 6px; font-size: 13px; color: var(--n-700); }
+  .dc.sm .dc-n b { font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); margin-right: 5px; }
+  .dc.sm .dc-was { margin-top: 0; }
+  .dc.sm .dc-was b { color: var(--success-600); font-weight: 700; }
+  .d-more { grid-column: 1 / -1; }
+  .d-fine { margin-top: 10px; font-size: 12px; line-height: 17px; color: var(--n-600); }
+  /* arriving: the amount counts up, the green part of the bar grows, the cards come in one after another (once) */
+  .d-in .d-bar .add { animation: dGrow 900ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both; }
+  @keyframes dGrow { from { transform: scaleX(0); } }
+  .d-in .d-up, .d-in .d-pace { animation: dPop 420ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms both; }
+  @keyframes dPop { from { opacity: 0; transform: scale(.9); } }
+  .d-in .d-grid > * { animation: dRise 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(1350ms + var(--i) * 120ms) both; }
+  @keyframes dRise { from { opacity: 0; transform: translateY(10px); } }
+  .d-in .dc-share i { animation: dFill 700ms cubic-bezier(0.22, 1, 0.36, 1) 1700ms both; }
+  @keyframes dFill { from { width: 0; } }
+  @media (prefers-reduced-motion: reduce) { .d-in * { animation: none !important; } }
+  @container stage (max-width: 900px) {
+    .d-hero { grid-template-columns: 1fr; }
+    .d-num { font-size: 60px; line-height: 64px; letter-spacing: -2.6px; }
+    .d-pace { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 14px; }
+    .d-pace b { font-size: 20px; line-height: 26px; }
+    .dc-amt { font-size: 28px; line-height: 32px; }
+  }
+
+  /* ── A · One number, with the receipt ── */
+  .a-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; padding: 6px 20px 20px; align-items: center; }
+  .a-eyebrow { font-size: 13px; font-weight: 700; color: var(--n-600); }
+  .a-num { margin: 4px 0 6px; font-size: 64px; line-height: 68px; font-weight: 800; letter-spacing: -2.6px; color: var(--success-600); }
+  .a-say { font-size: 15px; line-height: 22px; color: var(--n-700); max-width: 380px; }
+  .a-say b { color: var(--n-900); font-weight: 700; }
+  .rc { border: 1px solid var(--n-300); border-radius: 12px; overflow: hidden; }
+  .rc-row { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) 34px 68px 12px; align-items: center; gap: 0 10px; padding: 10px 14px; font-size: 13.5px; color: var(--n-800); border-bottom: 1px solid var(--n-200); }
+  button.rc-row:hover { background: var(--n-100); }
+  .rc-ico { width: 28px; height: 28px; border-radius: 8px; background: var(--n-200); color: var(--n-700); display: flex; align-items: center; justify-content: center; }
+  .rc-ico svg { width: 14px; height: 14px; }
+  .rc-name { font-weight: 600; min-width: 0; }
+  .rc-name small { display: block; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--n-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-n { text-align: right; font-size: 17px; font-weight: 700; color: var(--n-900); }
+  .rc-amt { text-align: right; font-weight: 600; color: var(--n-700); }
+  .rc-people { padding: 4px 14px 6px 52px; background: var(--n-warm); border-bottom: 1px solid var(--n-200); animation: fadeIn 220ms ease-out both; }
+  .rc-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 14px 4px; font-size: 13.5px; font-weight: 700; color: var(--n-900); }
+  .rc-sum b { font-size: 17px; color: var(--success-600); }
+  .rc-fine { padding: 0 14px 11px; font-size: 12px; line-height: 17px; color: var(--n-600); }
+  .a-also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 20px 14px; border-top: 1px solid var(--n-200); font-size: 12.5px; color: var(--n-700); }
+  .a-also-h { font-weight: 700; color: var(--n-600); margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--n-300); background: var(--n-0); font-size: 12.5px; color: var(--n-700); white-space: nowrap; }
+  .chip b { color: var(--n-900); font-weight: 700; }
+  .chip[aria-expanded="true"] { border-color: var(--n-900); }
+  button.chip:hover { background: var(--n-100); }
+  .a-also-d { flex: 1 0 100%; padding: 9px 12px; border-radius: 10px; background: var(--n-warm); border: 1px solid var(--n-200); font-size: 12.5px; line-height: 19px; color: var(--n-700); animation: fadeIn 220ms ease-out both; }
+  .a-also-d b { color: var(--n-900); }
+  @container stage (max-width: 900px) {
+    .a-hero { grid-template-columns: 1fr; gap: 14px; }
+    .a-num { font-size: 52px; line-height: 56px; }
+    .a-say { max-width: none; }
+  }
+
+  /* ── B · Before and after ── */
+  .b-hero { padding: 4px 20px 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+  .b-title { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); }
+  .b-total { font-size: 14px; color: var(--n-700); }
+  .b-total b { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; color: var(--success-600); margin-right: 2px; }
+  .b-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 20px 14px; }
+  .bt { border: 1px solid var(--n-300); border-radius: 12px; padding: 14px 14px 13px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .bt-q { font-size: 13px; font-weight: 700; color: var(--n-800); }
+  .bt-pair { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.15fr); align-items: end; gap: 0 8px; }
+  .bt-cap { display: block; font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--n-600); }
+  .bt-before { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--n-600); white-space: nowrap; }
+  .bt-after { font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.9px; color: var(--n-900); white-space: nowrap; }
+  .bt-after.won { color: var(--success-600); }
+  .bt-arrow { color: var(--n-400); padding-bottom: 6px; }
+  .bt-bars { display: flex; flex-direction: column; gap: 3px; }
+  .bt-bars i { display: block; height: 5px; border-radius: 999px; background: var(--n-300); min-width: 3px; }
+  .bt-bars i + i { background: var(--n-900); }
+  .bt-bars.won i + i { background: var(--success-500); }
+  .bt-note { font-size: 12px; line-height: 17px; color: var(--n-600); }
+  .b-all { margin: 0 20px 16px; border: 1px solid var(--n-300); border-radius: 12px; overflow: hidden; }
+  .b-all-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 13px; font-weight: 700; color: var(--n-800); }
+  .b-all-btn:hover { background: var(--n-100); }
+  .b-table { display: grid; grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.7fr); font-size: 12.5px; line-height: 18px; animation: fadeIn 220ms ease-out both; }
+  .b-table > span { padding: 9px 14px; border-top: 1px solid var(--n-200); color: var(--n-700); }
+  .b-table > .th { font-size: 11.5px; font-weight: 700; color: var(--n-600); background: var(--n-warm); }
+  .b-table > .k { font-weight: 700; color: var(--n-900); }
+  .b-table > .now { color: var(--n-900); }
+  .b-table > .now b { font-weight: 700; }
+  .b-table > .now b.won { color: var(--success-600); }
+  .b-fine { padding: 9px 14px 11px; border-top: 1px solid var(--n-200); background: var(--n-warm); font-size: 12px; line-height: 17px; color: var(--n-600); }
+  @container stage (max-width: 900px) {
+    .b-tiles { grid-template-columns: 1fr; gap: 8px; }
+    .bt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 4px 16px; padding: 11px 14px; }
+    .bt-bars { display: none; }
+    .bt-note { grid-column: 1 / -1; }
+    .bt-before { font-size: 17px; } .bt-after { font-size: 22px; line-height: 28px; }
+    .b-table { grid-template-columns: 1fr; }
+    .b-table > .th { display: none; }
+    .b-table > .k { padding-bottom: 0; }
+    .b-table > .was { border-top: 0; padding: 2px 14px 0; }
+    .b-table > .was::before { content: "Before · "; font-weight: 700; }
+    .b-table > .now { border-top: 0; padding-top: 2px; }
+    .b-table > .now::before { content: "Week 1 · "; font-weight: 700; color: var(--n-600); }
+  }
+
+  /* ── C · The week, as it happened ── */
+  .c-hero { padding: 4px 20px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+  .c-title { font-size: 22px; line-height: 30px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); }
+  .c-title b { color: var(--success-600); }
+  .c-total { font-size: 13px; color: var(--n-600); }
+  .c-total b { color: var(--n-900); font-weight: 700; }
+  .c-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 0 20px; }
+  .cd { display: flex; flex-direction: column; gap: 6px; min-height: 108px; padding: 10px 10px 9px; border: 1px solid var(--n-300); border-radius: 12px; background: var(--n-0); transition: border-color 150ms, box-shadow 150ms; min-width: 0; }
+  .cd:hover { border-color: var(--n-400); }
+  .cd[aria-pressed="true"] { border-color: var(--n-900); box-shadow: 0 0 0 1px var(--n-900); }
+  .cd-day { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--n-600); }
+  .cd-day b { font-size: 13px; color: var(--n-900); }
+  .cd-sq { display: flex; flex-wrap: wrap; gap: 3px; min-height: 12px; }
+  .cd-sq i { width: 12px; height: 12px; border-radius: 3px; background: var(--success-500); }
+  .cd-n { font-size: 12.5px; color: var(--n-700); }
+  .cd-n b { font-size: 18px; font-weight: 700; letter-spacing: -0.4px; color: var(--n-900); margin-right: 4px; }
+  .cd-cap { margin-top: auto; font-size: 11.5px; line-height: 15px; color: var(--n-600); }
+  .cd-cap.you { color: var(--brand-600); font-weight: 700; }
+  .c-moments { padding: 14px 20px 6px; }
+  .c-mh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 2px; font-size: 13px; font-weight: 700; color: var(--n-600); }
+  .cm { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 2px 14px; align-items: start; padding: 10px 0; border-top: 1px solid var(--n-200); font-size: 13px; line-height: 19px; animation: fadeIn 220ms ease-out both; }
+  .cm:first-of-type { border-top: 0; }
+  .cm-t { font-size: 12.5px; font-weight: 700; color: var(--n-900); }
+  .cm-t small { display: block; font-size: 11.5px; font-weight: 500; color: var(--n-600); }
+  .cm-b { color: var(--n-700); }
+  .cm-b b { color: var(--n-900); font-weight: 700; }
+  .c-nums { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 20px 14px; font-size: 12.5px; color: var(--n-600); }
+  .c-nums b { color: var(--n-900); font-weight: 700; }
+  @container stage (max-width: 900px) {
+    .c-week { gap: 5px; }
+    .cd { padding: 8px 7px; min-height: 92px; }
+    .cd-cap { display: none; }
+    .cd-sq i { width: 10px; height: 10px; }
+    .cm { grid-template-columns: 96px minmax(0, 1fr); }
+    .cm .tag { grid-column: 2; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tool">
+  <div class="tool-tabs" id="tabs"></div>
+  <div class="tool-claim" id="claim"></div>
+  <button class="tool-sw" id="chatSw" type="button" aria-pressed="false"><i></i>聊天栏打开（内容区 770px）</button>
+</div>
+
+<div class="stage-wrap">
+  <div class="stage">
+    <h1 class="page-h">Dashboard</h1>
+    <section class="panel wr" id="report"></section>
+    <section class="panel" id="live"></section>
+    <p class="ghost-note" id="ghost"></p>
+  </div>
+  <aside class="chat-ghost">Ask panel（占位）</aside>
+</div>
+
+<script>
+  // ── DATA ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  // base = the main demo's Week 1 figures (index.html: N.week, FLOWS[].week). Nothing here changes them.
+  // real = from klos_growth_agent_demo_data.json. made = invented for this page (see 说明.md). derived = arithmetic.
+  const AVG = 137;                                         // real: business.avg_ticket_90d, before tip
+  const W = {
+    name: 'Week 1', range: 'Dec 14 – 20', snap: 'Monday 6:00 AM', next: 'Mon, Dec 28 · 6:00 AM',
+    leads: 9, leadsBooked: 3,                              // base
+    asked: 55, ratings: 21, lowScores: 2,                  // base
+    due: 10, rebooked: 6,                                  // base (10 is real: by_week[3])
+    called: 50, winBooked: 8, queue: 33,                   // base
+    invited: 6, joined: 2,                                 // base
+    raised: 3, open: 2, handed: 5                          // base (open is live in the main demo: 3 until the owner settles one)
+  };
+  const BOOKINGS = W.leadsBooked + W.rebooked + W.winBooked;       // 17 — joining a recurring schedule and a rating are not bookings
+  const REVENUE = BOOKINGS * AVG;                                  // $2,329
+  const REACHED = W.leads + W.asked + W.due + W.called + W.invited; // derived: 130 clients contacted (sum of the five funnels' starting numbers)
+  const SINCE = { bookings: 3 };                                   // made: what the live Dashboard adds after the snapshot (17 → 20, $2,329 → $2,740)
+  const BEFORE = {                                                 // real, Oct 19 – Dec 13 (8 weeks)
+    webLeads: 67, webBooked: 22, webNever: 42, firstReplyMin: 443, // leads.first_response.website_leads / lead_to_first_booking
+    crossed90: 37, cameBack: 12,                                   // lapsed (notes §C: 37 crossed 90 days in 8 weeks, 12 came back)
+    overdue: 87,                                                   // rebooking.due_no_future_appt_weekly.overdue_total
+    recurring: 25, regulars: 172,                                  // rebooking.recurring_clients_total / regulars.count
+    kevinTexts: 1109                                               // operations.first_line[0].texts_sent_8w
+  };
+  const AHEAD = { due: 16 };                                       // real: due_next_7_days (real week Dec 14–19, moved one week on the demo's timeline)
+  const TYPICAL = { visits: 55 };                                  // real: visits_reviews.totals_8w 440 ÷ 8; × AVG = $7,535 a typical week
+  const VISITS_PER_YEAR_4W = 13;                                   // derived: a standing 4-week slot = 52 ÷ 4 visits a year
+  const money = n => '$' + n.toLocaleString('en-US');
+
+  // Names: the main demo's sample clients (TASK_DATA), same outcomes.
+  const PEOPLE = {
+    lead: [['Miguel O. · Bruno', 'Booked Fri 3:00 PM with Taya · through the link'], ['Calvin S. · Ruby', 'Replied · booked Thu 9:00 AM with Diver'], ['Becca S. · Archie', 'Booked Wed 1:00 PM with Taya · through the link'], ['Irene V. · Pickles', 'Acer called her back about Pickles']],
+    review: [['Fiona T. · Ellie', 'Rated 5 · “Diver is the best!”'], ['Tara N. · Moose', 'Rated 5 · “Moose has never smelled this good.”'], ['Curtis B. · Nova', 'Rated 5'], ['Ian F. · Gracie', 'Rated 2 · Acer called the same day']],
+    rebook: [['Tina W. · Apollo', 'Rebooked with Diver, the usual groomer'], ['Uma R. · Bailey', 'Rebooked with Erika, the usual groomer'], ['Vera N. · Gizmo', 'Rebooked with Taya, the usual groomer'], ['Nancy R. · Daisy', 'Asked to keep the old price · needs you']],
+    winback: [['Nora H. · Chief', 'Called · answered · booked Thu 3:00 PM with Erika'], ['Sam D. · Minnie', 'Called · answered · booked Thu 9:30 AM with Taya'], ['Patty R. · Loki', 'Replied YES · booked Wed 11:00 AM with Diver'], ['Joan C. · Misty', 'Acer called her back · answered her questions']],
+    recur: [['Brett S. · Roscoe', 'Joined · every 4 weeks with Diver'], ['Sandra V. · Mocha', 'Joined · every 4 weeks with Taya'], ['Gabe N. · Scooter', 'Invited after his 3rd visit · no answer yet']]
+  };
+  const MORE = { lead: '', review: '+18 more rated', rebook: '+3 more rebooked', winback: '+5 more booked', recur: '' };
+
+  const IC = {
+    lead: '<path d="M10 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM1.5 14c.6-2 2.4-3 5.5-3M12 5v4M10 7h4"/>',
+    star: '<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
+    cal: '<rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1.5v3M11 1.5v3M2 6.5h12M6 10l1.5 1.5L10 9"/>',
+    back: '<path d="M6 4L2.5 7.5 6 11M3 7.5h6.5a3.5 3.5 0 0 1 0 7H8"/>',
+    loop: '<path d="M3 7V6a2 2 0 0 1 2-2h8M11 2l2 2-2 2M13 9v1a2 2 0 0 1-2 2H3M5 14l-2-2 2-2"/>',
+    shield: '<path d="M8 1.5l5 2v4c0 3.2-2 5.6-5 7-3-1.4-5-3.8-5-7v-4z"/><path d="M6 8l1.5 1.5L10 7"/>',
+    arrow: '<path d="M3 8h10M9 4l4 4-4 4"/>'
+  };
+  const icon = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${IC[k]}</svg>`;
+  const people = id => `${PEOPLE[id].map(([who, what]) => `<div class="name-row"><b>${who} (Sample)</b><span>${what}</span></div>`).join('')}<div class="name-more tnum">${MORE[id] ? MORE[id] + ' · ' : ''}<span class="link">See everyone →</span></div>`;
+
+  // ── STATE ──────────────────────────────────────────────────────────────────────────────────────────────────────
+  const VIEWS = {
+    d: ['D · 总提升 + 各任务影响', '<b>D 保持“一个总数 + 每个 Autopilot 的影响”，把兴奋点做出来。</b>总数写成提升：+$2,329，相当于平常一周再多 31%，按这个速度每月约 $10,000；每个任务给出自己带来的金额、占比和上线前的对照；入场时数字滚动、条形生长、卡片依次出现。'],
+    now: ['现状', '<b>现状对照。</b>橙色条只剩一段且重复标题金额；五张卡等权、过程数和结果数混排；没有对比基准；结尾只有 “Next report: next Monday”；下方实时数字涨到 $2,740 / 20 后和周报对不上。'],
+    a: ['A · 一个数字加收据', '<b>A 赌老板只问一句“带来多少、这数靠不靠谱”。</b>大数字旁边直接摆算式：3 + 6 + 8 = 17 单 × $137，逐行可点开看人名；不算钱的成果单独一行。'],
+    b: ['B · 前后对比', '<b>B 赌老板最想知道“和它不在的时候比怎么样”。</b>骨架是“过去 8 周（真实数据）→ 第 1 周”，主打首次回复速度、没人回的线索、回来的流失客。'],
+    c: ['C · 一周的故事', '<b>C 赌老板更信具体的人和具体的时刻。</b>按周一到周日排开，每天几单一眼可见，点某一天看当天发生的事；数字退到注脚。']
+  };
+  const state = { view: 'd', intro: true, open: null, needs: false, also: null, table: false, day: null, protect: false };
+
+  // ── SHARED PARTS ───────────────────────────────────────────────────────────────────────────────────────────────
+  const head = snapWord => `
+    <div class="wr-head">
+      <div>
+        <div class="title-row"><h2 class="panel-title">Weekly report · ${W.name}</h2><span class="tag discover">New</span></div>
+        <p class="panel-sub tnum">${W.range} · ${snapWord}</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button">Hide</button>
+    </div>`;
+  // What needs the owner: the one orange block, with the one button.
+  const needs = lead => `
+    <div class="needs">
+      <div class="needs-top">
+        <span class="needs-n tnum">${W.open}</span>
+        <span class="needs-t tnum"><b>${lead}</b><small>${W.raised} things needed you this week · 1 already settled · ${W.handed} handed to your team</small></span>
+        <button class="btn btn-primary btn-sm" data-act="needs" type="button" aria-expanded="${state.needs}">${state.needs ? 'Hide' : `Review ${W.open}`} ${state.needs ? '' : icon('arrow')}</button>
+      </div>
+      ${state.needs ? `<div class="needs-list">
+        <div class="name-row"><b>Nancy R. (Sample)</b><span>Will only renew at the old price. 1 of 9 recurring clients still on it.</span></div>
+        <div class="name-row"><b>Tom H. (Sample)</b><span>Rated 1 star, says Rex came home hurt. All messages to him are stopped.</span></div>
+        <div class="name-row"><b>Handed to Acer</b><span>2 low review scores, the same day · 2 call-backs · 1 sympathy card</span></div>
+      </div>` : ''}
+    </div>`;
+  // The way out: what is already lined up, and when the next report comes. Nothing to approve.
+  const ahead = (title, extra = '') => `
+    <div class="ahead tnum">
+      <span class="ahead-h">${title}</span>
+      <span><b>${AHEAD.due}</b> regulars come due</span>
+      <span><b>${W.queue}</b> lapsed clients still to call</span>
+      ${extra}
+      <span class="sp"></span>
+      <span class="ahead-next">Next report: ${W.next}</span>
+    </div>`;
+
+  // ── 现状 ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  const CARDS = [
+    ['lead', 'orange', 'lead', 'New leads', W.leadsBooked, 'booked', W.leads, 'came in', 'First reply in under 2 min'],
+    ['review', 'gold', 'star', 'Reviews', W.ratings, 'rated', W.asked, 'asked', '2 low scores sent to your office the same day'],
+    ['rebook', 'green', 'cal', 'Rebooking', W.rebooked, 'rebooked', W.due, 'came due', 'Each with their usual groomer'],
+    ['winback', 'purple', 'back', 'Win-back', W.winBooked, 'booked', W.called, 'called', `${W.queue} still in the queue`],
+    ['recur', 'slate', 'loop', 'Recurring invite', W.joined, 'joined', W.invited, 'invited', 'Standing 4-week slots']
+  ];
+  function viewNow() {
+    return `${head(`as of ${W.snap}`)}
+      <div class="wh">
+        <div class="wh-main">
+          <h3 class="wh-title">Growth Agent added <b class="tnum">${money(REVENUE)}</b> to your calendar this week.</h3>
+          <div class="wh-bar"></div>
+          <div class="wh-legend tnum"><i></i>Autopilot<b>${money(REVENUE)}</b></div>
+        </div>
+        <div class="wh-side">
+          <div class="wh-stat"><span class="wh-ico">${icon('cal')}</span><b class="tnum">${BOOKINGS}</b><span>bookings locked in</span></div>
+          <div class="wh-stat"><span class="wh-ico">${icon('star')}</span><b class="tnum">${W.ratings}</b><span>client ratings</span></div>
+        </div>
+      </div>
+      <div class="wr-recap tnum"><span><b>${W.raised} things</b> needed you · <b>${W.open} still open</b> · ${W.handed} handed to your team</span><span>→</span></div>
+      <div class="wr-sec">
+        <h3 class="wr-title">What Autopilot did</h3>
+        <div class="wr-cards">
+          ${CARDS.map(([id, tone, ic, name, n, unit, from, verb, note]) => `
+            <div class="wc ${tone} ${state.open === id ? 'open' : ''}"><button class="wc-box" data-act="open" data-id="${id}" type="button" aria-expanded="${state.open === id}">
+              <span class="wc-top"><span class="fd-ico">${icon(ic)}</span><span class="wc-name">${name}</span><span class="chev">${state.open === id ? '▲' : '▼'}</span></span>
+              <span class="wc-big tnum"><b>${n}</b>${unit}</span>
+              <span class="wc-bar"><i style="width:${(n / from) * 100}%"></i></span>
+              <span class="wc-ends tnum">${from} ${verb} → ${n} ${unit}</span>
+              <span class="wc-note">${note}</span>
+            </button></div>`).join('')}
+          ${state.open ? `<div class="wc-more"><div class="wc-people"><span class="wc-people-h"><b>${CARDS.find(c => c[0] === state.open)[3]}</b> · this week</span>${people(state.open)}</div></div>` : ''}
+        </div>
+        <div class="wr-protect">
+          <span class="wr-shield">${icon('shield')}</span>
+          <span><b>1 client protected this week</b>${state.protect ? ' · Linda P. (Sample) told me on a win-back call that Coco had passed away. I stopped all contact and asked Acer to send a sympathy card.' : ''}</span>
+          <button class="link" data-act="protect" type="button">${state.protect ? 'Hide' : 'What happened'}</button>
+        </div>
+      </div>
+      <div class="wr-foot">Next report: next Monday</div>`;
+  }
+
+  // ── A ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  const RECEIPT = [
+    ['lead', 'lead', 'New leads booked', `${W.leads} came in · every one answered in under 2 min`, W.leadsBooked],
+    ['rebook', 'cal', 'Regulars rebooked', `${W.due} came due · each with their usual groomer`, W.rebooked],
+    ['winback', 'back', 'Lapsed clients won back', `${W.called} called · ${W.queue} still in the queue`, W.winBooked]
+  ];
+  function viewA() {
+    const also = {
+      rate: `<b>${W.asked} clients asked, ${W.ratings} rated.</b> ${W.lowScores} low scores went to Acer the same day; one of them is waiting for you.`,
+      recur: `<b>${W.invited} regulars invited, ${W.joined} joined a standing 4-week slot.</b> That is ${BEFORE.recurring + W.joined} clients on a recurring schedule, up from ${BEFORE.recurring}. Their future visits are not counted in the ${money(REVENUE)}.`,
+      protect: '<b>Linda P. (Sample)</b> told me on a win-back call that Coco had passed away. I stopped all contact and asked Acer to send a sympathy card.'
+    };
+    return `${head(`snapshot from ${W.snap}`)}
+      <div class="a-hero">
+        <div>
+          <div class="a-eyebrow">Added to your calendar this week</div>
+          <div class="a-num tnum">${money(REVENUE)}</div>
+          <p class="a-say tnum"><b>${BOOKINGS} bookings</b> that each started with a call or a text from Growth Agent.</p>
+        </div>
+        <div class="rc">
+          ${RECEIPT.map(([id, ic, name, sub, n]) => `
+            <button class="rc-row tnum" data-act="open" data-id="${id}" type="button" aria-expanded="${state.open === id}">
+              <span class="rc-ico">${icon(ic)}</span><span class="rc-name">${name}<small>${sub}</small></span>
+              <span class="rc-n">${n}</span><span class="rc-amt">${money(n * AVG)}</span><span class="chev">${state.open === id ? '▲' : '▼'}</span>
+            </button>
+            ${state.open === id ? `<div class="rc-people">${people(id)}</div>` : ''}`).join('')}
+          <div class="rc-sum tnum"><span>${BOOKINGS} bookings × ${money(AVG)} average visit</span><b>${money(REVENUE)}</b></div>
+          <p class="rc-fine">Counted at your 90-day average ticket, before tips. Each one becomes the real amount once the visit is paid.</p>
+        </div>
+      </div>
+      ${needs(`${W.open} things are waiting for you`)}
+      <div class="a-also tnum">
+        <span class="a-also-h">Also this week, not in the ${money(REVENUE)}</span>
+        <button class="chip" data-act="also" data-id="rate" type="button" aria-expanded="${state.also === 'rate'}">${icon('star')}<b>${W.ratings}</b> client ratings</button>
+        <button class="chip" data-act="also" data-id="recur" type="button" aria-expanded="${state.also === 'recur'}">${icon('loop')}<b>${W.joined}</b> joined a recurring schedule</button>
+        <button class="chip" data-act="also" data-id="protect" type="button" aria-expanded="${state.also === 'protect'}">${icon('shield')}<b>1</b> client protected</button>
+        ${state.also ? `<div class="a-also-d">${also[state.also]}</div>` : ''}
+      </div>
+      ${ahead('Already lined up for this week')}`;
+  }
+
+  // ── D ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  function viewD() {
+    const typical = TYPICAL.visits * AVG;                                   // $7,535
+    const lift = Math.round((REVENUE / typical) * 100);                     // 31%
+    const month = Math.round((REVENUE * 52 / 12) / 1000) * 1000;            // ≈ $10,000
+    const year = Math.round((REVENUE * 52) / 1000) * 1000;                  // ≈ $121,000
+    const recurYear = W.joined * VISITS_PER_YEAR_4W * AVG;                  // $3,562
+    const h = Math.floor(BEFORE.firstReplyMin / 60), m = BEFORE.firstReplyMin % 60;
+    const paid = (n, what) => [money(n * AVG), `${n} ${what}`, (n / BOOKINGS) * 100];
+    const cards = [
+      ['winback', 'back', 'Win-back', ...paid(W.winBooked, 'lapsed clients back'), `${W.called} called → ${W.winBooked} booked`, `Before: about ${(BEFORE.cameBack / 8).toFixed(1)} a week came back on their own`],
+      ['rebook', 'cal', 'Rebooking', ...paid(W.rebooked, 'regulars rebooked'), `${W.due} came due → ${W.rebooked} rebooked`, `Before: ${BEFORE.overdue} regulars sat past due, nothing booked`],
+      ['lead', 'lead', 'New leads', ...paid(W.leadsBooked, 'new clients booked'), `${W.leads} came in → all answered in under 2 min`, `Before: first reply took ${h} h ${m} min`],
+      ['review', 'star', 'Reviews', W.ratings, 'client ratings', 0, `${W.asked} asked → ${W.ratings} rated · ${W.ratings - W.lowScores} happy`, `${W.lowScores} low scores went to Acer the same day`],
+      ['recur', 'loop', 'Recurring invite', W.joined, 'joined a 4-week schedule', 0, `${W.invited} invited → ${W.joined} joined`, `About ${money(recurYear)} a year ahead`]
+    ];
+    const open = state.open;
+    return `${head(`snapshot from ${W.snap}`)}
+      <div class="d-hero">
+        <div>
+          <div class="d-eyebrow">Your first week on Autopilot</div>
+          <div class="d-line">
+            <span class="d-num tnum" data-count="${REVENUE}">+${money(REVENUE)}</span>
+            <span class="d-up tnum"><b>+${lift}%</b><span>on top of a typical week</span></span>
+          </div>
+          <p class="d-say tnum"><b>${BOOKINGS} bookings</b> added to your calendar. Each one started with a call or a text from Growth Agent.</p>
+        </div>
+        <div class="d-pace tnum"><span>At this pace</span><b>~${money(month)} <small>a month</small></b><span>~${money(year)} a year, if every week looks like this one</span></div>
+        <div class="d-lift tnum">
+          <div class="d-bar" style="--base:${(typical / (typical + REVENUE)) * 100}%" role="img" aria-label="A typical week ${money(typical)}, plus ${money(REVENUE)} from Growth Agent">
+            <i class="base">A typical week · ${TYPICAL.visits} visits · ${money(typical)}</i><i class="add">+${money(REVENUE)}</i>
+          </div>
+          <div class="d-ends"><span>Your average over the last 8 weeks</span><b>Added by Growth Agent</b></div>
+        </div>
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span>What each Autopilot task brought in</span></div>
+        <div class="d-grid">
+          ${cards.map(([id, ic, name, big, what, share, fun, was], i) => `
+            <button class="dc ${i < 2 ? 'big' : ''}" style="--i:${i}" data-act="open" data-id="${id}" type="button" aria-expanded="${open === id}">
+              <span class="dc-top"><span class="rc-ico">${icon(ic)}</span><span class="nm">${name}</span>${i === 0 ? '<span class="tag ok">Top earner</span>' : ''}<span class="chev">${open === id ? '▲' : '▼'}</span></span>
+              <span class="dc-amt tnum ${share ? '' : 'plain'}">${big}</span>
+              <span class="dc-what tnum">${what}</span>
+              ${share ? `<span class="dc-share tnum"><span><i style="width:${share}%"></i></span>${Math.round(share)}% of the total</span>` : '<span class="dc-share none">Not counted in the total</span>'}
+              <span class="dc-fun tnum">${fun}</span>
+              <span class="dc-was tnum">${was}</span>
+            </button>`).join('')}
+          ${open ? `<div class="d-more"><div class="wc-people"><span class="wc-people-h"><b>${{ winback: 'Win-back', rebook: 'Rebooking', lead: 'New leads', review: 'Reviews', recur: 'Recurring invite' }[open]}</b> · this week</span>${people(open)}</div></div>` : ''}
+        </div>
+        <p class="d-fine tnum">Every booking is counted at your average visit, ${money(AVG)} before tips: ${W.winBooked} + ${W.rebooked} + ${W.leadsBooked} = ${BOOKINGS} bookings = ${money(REVENUE)}.</p>
+      </div>
+      ${ahead('Already lined up for this week')}`;
+  }
+  // The amount counts up once, when the report arrives.
+  function countUp() {
+    const el = document.querySelector('[data-count]');
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = +el.dataset.count, t0 = performance.now(), dur = 1100;
+    const tick = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = '+' + money(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
+  // ── B ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  function viewB() {
+    const h = Math.floor(BEFORE.firstReplyMin / 60), m = BEFORE.firstReplyMin % 60;
+    const perWeek = (BEFORE.cameBack / 8).toFixed(1);
+    const tile = (q, before, after, note, won, wBefore, wAfter) => `
+      <div class="bt">
+        <span class="bt-q">${q}</span>
+        <span class="bt-pair tnum">
+          <span><span class="bt-cap">Last 8 weeks</span><span class="bt-before">${before}</span></span>
+          <span class="bt-arrow">${icon('arrow')}</span>
+          <span><span class="bt-cap">${W.name}</span><span class="bt-after ${won ? 'won' : ''}">${after}</span></span>
+        </span>
+        <span class="bt-bars ${won ? 'won' : ''}" aria-hidden="true"><i style="width:${wBefore}%"></i><i style="width:${wAfter}%"></i></span>
+        <span class="bt-note tnum">${note}</span>
+      </div>`;
+    const rows = [
+      ['New leads', `${BEFORE.webBooked} of ${BEFORE.webLeads} website leads booked (33%) · ${BEFORE.webNever} never got a reply`, `<b class="won">${W.leadsBooked} booked</b> of ${W.leads} so far · all ${W.leads} answered in under 2 min`],
+      ['Reviews', 'No review requests since June', `${W.asked} asked → <b>${W.ratings} rated</b> · ${W.lowScores} low scores sent to Acer the same day`],
+      ['Rebooking', `${BEFORE.overdue} regulars past due with nothing booked`, `${W.due} came due → <b class="won">${W.rebooked} rebooked</b>`],
+      ['Win-back', `${BEFORE.cameBack} of ${BEFORE.crossed90} who passed 90 days came back on their own`, `${W.called} called → <b class="won">${W.winBooked} booked</b> · ${W.queue} still in the queue`],
+      ['Recurring', `${BEFORE.recurring} clients on a recurring schedule · ${BEFORE.regulars} regulars without one`, `<b>${BEFORE.recurring + W.joined}</b> on a recurring schedule · ${W.invited} invited, ${W.joined} joined`],
+      ['Your own time', `You typed about ${Math.round(BEFORE.kevinTexts / 8)} texts a week yourself`, `<b>${REACHED} clients</b> contacted without you typing`]
+    ];
+    return `${head(`snapshot from ${W.snap}`)}
+      <div class="b-hero">
+        <h3 class="b-title">${W.name}, next to your last 8 weeks.</h3>
+        <p class="b-total tnum"><b>${money(REVENUE)}</b> added · ${BOOKINGS} bookings</p>
+      </div>
+      <div class="b-tiles">
+        ${tile('First reply to a website lead', `${h} h ${m} min`, 'under 2 min', 'Typical reply time. 42% of your website leads come in after hours.', false, 100, 3)}
+        ${tile('Website leads nobody answered', `${BEFORE.webNever} of ${BEFORE.webLeads}`, `0 of ${W.leads}`, `${W.leadsBooked} of the ${W.leads} have booked so far.`, false, (BEFORE.webNever / BEFORE.webLeads) * 100, 0)}
+        ${tile('Lapsed clients who came back', `${perWeek} a week`, `${W.winBooked}`, `${W.called} called this week · ${W.queue} still in the queue.`, true, (BEFORE.cameBack / 8 / W.winBooked) * 100, 100)}
+      </div>
+      <div class="b-all">
+        <button class="b-all-btn" data-act="table" type="button" aria-expanded="${state.table}"><span>All five tasks, before and after</span><span class="chev">${state.table ? '▲' : '▼'}</span></button>
+        ${state.table ? `<div class="b-table tnum">
+          <span class="th">Task</span><span class="th">Before · Oct 19 – Dec 13</span><span class="th">${W.name} · ${W.range}</span>
+          ${rows.map(([k, was, now]) => `<span class="k">${k}</span><span class="was">${was}</span><span class="now">${now}</span>`).join('')}
+        </div>` : ''}
+        <div class="b-fine">“Before” is from your own MoeGo records. One week is a small sample, so this comparison comes back every Monday.</div>
+      </div>
+      ${needs(`${W.open} things are waiting for you`)}
+      ${ahead('Week 2 has started')}`;
+  }
+
+  // ── C ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  // made: which day each of the 17 bookings was made (3 + 3 + 4 + 3 + 2 + 2 + 0 = 17) and the times of day.
+  const DAYS = [
+    ['Mon', 14, 3, 'Autopilot starts'], ['Tue', 15, 3, 'A lead after closing'], ['Wed', 16, 4, 'Busiest day'], ['Thu', 17, 3, 'A low score, caught'],
+    ['Fri', 18, 2, '2 join recurring'], ['Sat', 19, 2, '“Diver is the best!”'], ['Sun', 20, 0, '2 need you']
+  ];
+  const T = { ok: ['ok', 'Booked'], team: ['grey', 'Handed to Acer'], you: ['you', 'Needs you'], safe: ['grey', 'Protected'], plain: ['grey', 'Joined'], rated: ['grey', 'Rated 5'] };
+  // [day, time, small print, what happened, tag, one of the three highlights]. Times follow the main demo's TASK_DATA where it has them.
+  const MOMENTS = [
+    [0, '10:31 AM', '', '<b>Patty R.</b> hasn’t been in for 3 months, replies YES to my text and books Loki for Wednesday 11:00 AM with Diver.', 'ok', false],
+    [0, '10:48 AM', '', '<b>Becca S.</b> asks about Archie on the website and books Wednesday 1:00 PM with Taya through the link.', 'ok', false],
+    [0, '12:15 PM', '', '<b>Joan C.</b> has questions about Misty that are not mine to answer. Acer calls her back within the hour.', 'team', false],
+    [1, '9:35 AM', '', '<b>Nora H.</b> answers my call on the second ring and books Chief with Erika — her first visit in 3 months.', 'ok', true],
+    [1, '6:37 PM', 'after closing', '<b>Calvin S.</b> asks about Ruby on the website. I reply in under 2 minutes; he books Thursday 9:00 AM with Diver.', 'ok', true],
+    [2, '11:30 AM', '', '<b>Miguel O.</b> books Bruno for Friday 3:00 PM with Taya — the third new lead of the week.', 'ok', false],
+    [2, '2:10 PM', '', '<b>Linda P.</b> tells me on a win-back call that Coco passed away. I stop all contact; Acer sends a sympathy card.', 'safe', true],
+    [3, '6:25 PM', '', '<b>Ian F.</b> rates the visit 2 out of 5. I don’t reply or argue; Acer calls the same evening.', 'team', false],
+    [4, '11:42 AM', '', '<b>Brett S.</b> says yes to a standing 4-week slot for Roscoe. With Sandra V., that makes 27 clients on a recurring schedule.', 'plain', false],
+    [4, '4:10 PM', '', '<b>Irene V.</b> asks if you groom cats. I don’t guess; Acer calls her back about Pickles.', 'team', false],
+    [5, '11:14 AM', '', '<b>Fiona T.</b> rates Ellie’s groom: “5 — Diver is the best!” One of 21 ratings this week.', 'rated', false],
+    [6, '4:20 PM', '', '<b>Nancy R.</b> will only renew Daisy at the old price. That is your call, so I hold her renewal.', 'you', false],
+    [6, '8:40 PM', '', '<b>Tom H.</b> rates 1 star and says Rex came home hurt. I stop all messages to him and leave it to you.', 'you', false]
+  ];
+  function viewC() {
+    const list = state.day === null ? MOMENTS.filter(x => x[5]) : MOMENTS.filter(x => x[0] === state.day);
+    const title = state.day === null ? 'Three moments from the week' : `${DAYS[state.day][0]}, Dec ${DAYS[state.day][1]}`;
+    return `${head(`snapshot from ${W.snap}`)}
+      <div class="c-hero">
+        <h3 class="c-title tnum"><b>${BOOKINGS} clients booked</b> this week. Here is how it went.</h3>
+        <p class="c-total tnum"><b>${money(REVENUE)}</b> added, at ${money(AVG)} a visit</p>
+      </div>
+      <div class="c-week">
+        ${DAYS.map(([d, date, n, cap], i) => `
+          <button class="cd" data-act="day" data-id="${i}" type="button" aria-pressed="${state.day === i}">
+            <span class="cd-day"><b>${d}</b><span class="tnum">${date}</span></span>
+            <span class="cd-sq" aria-hidden="true">${'<i></i>'.repeat(n)}</span>
+            <span class="cd-n tnum"><b>${n}</b>booked</span>
+            <span class="cd-cap ${i === 6 ? 'you' : ''}">${cap}</span>
+          </button>`).join('')}
+      </div>
+      <div class="c-moments">
+        <div class="c-mh"><span>${title}</span>${state.day === null ? '<span class="ghost-note">Pick a day to see all of it</span>' : '<button class="link" data-act="day" data-id="-1" type="button">Back to the highlights</button>'}</div>
+        ${list.map(([d, time, sub, text, tone]) => `
+          <div class="cm">
+            <span class="cm-t tnum">${DAYS[d][0]} ${time}${sub ? `<small>${sub}</small>` : ''}</span>
+            <span class="cm-b">${text.replace(/<b>([A-Z][a-z]+ [A-Z]\.)<\/b>/, '<b>$1 (Sample)</b>')}</span>
+            <span class="tag ${T[tone][0]}">${T[tone][1]}</span>
+          </div>`).join('')}
+      </div>
+      <div class="c-nums tnum">
+        <span>The week in numbers</span>
+        <span><b>${W.leadsBooked}</b> new leads booked</span><span><b>${W.rebooked}</b> regulars rebooked</span><span><b>${W.winBooked}</b> lapsed clients won back</span>
+        <span><b>${W.ratings}</b> ratings</span><span><b>${W.joined}</b> joined recurring</span>
+      </div>
+      ${needs('Sunday left 2 things for you')}
+      ${ahead('Monday, Dec 21 · already under way', '<span><b>10</b> win-back calls today</span>')}`;
+  }
+
+  // ── The Dashboard's live numbers, under the report ─────────────────────────────────────────────────────────────
+  function viewLive() {
+    const b = BOOKINGS + SINCE.bookings, r = b * AVG;
+    const fixed = state.view !== 'now';
+    return `<div class="live tnum">
+      <div class="live-h"><span><span class="live-dot"></span>Since you turned on Autopilot</span>
+        ${fixed ? `<small>${BOOKINGS} in the ${W.name} report <span class="since">+ ${SINCE.bookings} since ${W.snap}</span></small>` : ''}</div>
+      <div class="live-stat"><b>${b}</b>bookings locked in</div>
+      <div class="live-stat"><b>${money(r)}</b>added to your calendar</div>
+      <div class="live-stat"><b>${W.ratings + 2}</b>client ratings collected</div>
+    </div>`;
+  }
+
+  // ── RENDER + EVENTS ────────────────────────────────────────────────────────────────────────────────────────────
+  function render() {
+    document.getElementById('tabs').innerHTML = Object.keys(VIEWS).map(k => `<button type="button" data-view="${k}" aria-pressed="${state.view === k}">${VIEWS[k][0]}</button>`).join('');
+    document.getElementById('claim').innerHTML = VIEWS[state.view][1];
+    const rep = document.getElementById('report');
+    rep.innerHTML = { d: viewD, now: viewNow, a: viewA, b: viewB, c: viewC }[state.view]();
+    rep.classList.toggle('d-in', state.view === 'd' && state.intro);
+    if (state.view === 'd' && state.intro) countUp();
+    state.intro = false;
+    document.getElementById('live').innerHTML = viewLive();
+    document.getElementById('ghost').textContent = state.view === 'now'
+      ? '↑ 现状：周报写 $2,329 / 17，下面实时数字已是 $2,740 / 20，页面上没有任何一处解释两者的关系。'
+      : '↑ 实时数字块（主 demo 已有）只加一行小字：周报里的 17 + 快照之后的 3。周报头部把 “as of” 改成 “snapshot from”。';
+  }
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-view]');
+    if (tab) { Object.assign(state, { intro: true, view: tab.dataset.view, open: null, needs: false, also: null, table: false, day: null, protect: false }); history.replaceState(null, '', '#' + state.view); render(); return; }
+    if (e.target.closest('#chatSw')) { const on = document.body.classList.toggle('chat'); document.getElementById('chatSw').setAttribute('aria-pressed', on); return; }
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const id = t.dataset.id, act = t.dataset.act;
+    if (act === 'open') state.open = state.open === id ? null : id;
+    if (act === 'also') state.also = state.also === id ? null : id;
+    if (act === 'needs') state.needs = !state.needs;
+    if (act === 'table') state.table = !state.table;
+    if (act === 'protect') state.protect = !state.protect;
+    if (act === 'day') state.day = +id < 0 || state.day === +id ? null : +id;
+    render();
+  });
+  const start = location.hash.slice(1).split('&');
+  if (VIEWS[start[0]]) state.view = start[0];
+  if (start.includes('chat')) { document.body.classList.add('chat'); document.getElementById('chatSw').setAttribute('aria-pressed', 'true'); }
+  render();
+</script>
+</body>
+</html>

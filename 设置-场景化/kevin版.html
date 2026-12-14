@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task settings · Kevin version (prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0; --brand-200: #FFDF8F; --gold-500: #EFA51C;
+    --discover-500: #9C68FF; --discover-700: #644BBD; --discover-50: #FBF6FF; --discover-200: #E6CCFF;
+    --success-500: #07AB4C; --success-600: #0A7435; --success-50: #EDFDF5;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-100: #F7F7F7; --n-200: #F2F3F5; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --elevated: 0 4px 22px -1px rgba(0, 0, 0, 0.08), 0 0 8px 0 rgba(0, 0, 0, 0.04);
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-mg); font-size: 14px; line-height: 20px; color: var(--n-800); -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1; }
+  body { background: color-mix(in srgb, var(--n-900) 22%, var(--n-warm)); display: flex; flex-direction: column; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+
+  /* Prototype bar: switches between the five tasks (not part of the product) */
+  .proto { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--n-900); color: var(--n-400); font-size: 12px; flex-wrap: wrap; }
+  .proto b { color: var(--n-0); font-weight: 700; }
+  .proto-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .proto-tab { height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--n-400); border: 1px solid rgba(255, 255, 255, 0.16); }
+  .proto-tab:hover { color: var(--n-0); }
+  .proto-tab.active { background: var(--n-0); color: var(--n-900); border-color: var(--n-0); font-weight: 700; }
+  .proto-tab i { font-style: normal; color: var(--success-500); margin-left: 5px; }
+
+  .shell { flex: 1; min-height: 0; display: flex; }
+  .stage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+
+  .btn { height: 36px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 700; transition: background-color 150ms ease-out; white-space: nowrap; }
+  .btn-primary { background: var(--brand-500); color: var(--n-0); }
+  .btn-primary:hover { background: var(--brand-600); }
+  .btn-secondary { background: var(--n-0); color: var(--n-800); border: 1px solid var(--n-300); }
+  .btn-secondary:hover { background: var(--n-100); }
+  .btn-text { background: transparent; color: var(--n-700); padding: 0 10px; font-weight: 600; }
+  .btn-text:hover { background: var(--n-100); color: var(--n-900); }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
+  .btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .link { font-size: 12px; font-weight: 700; color: var(--n-800); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .link:hover { color: var(--brand-500); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.success { background: var(--success-50); color: var(--success-600); }
+  .seg-group { display: inline-flex; align-items: center; flex-wrap: wrap; padding: 2px; border-radius: 8px; background: var(--n-200); gap: 2px; }
+  .seg-btn { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--n-700); transition: background-color 150ms ease-out; white-space: nowrap; }
+  .seg-btn.active { background: var(--n-0); color: var(--n-900); font-weight: 700; }
+  .x-btn { width: 28px; height: 28px; border-radius: 8px; flex: 0 0 28px; display: flex; align-items: center; justify-content: center; color: var(--n-600); font-size: 14px; }
+  .x-btn:hover { background: var(--n-200); color: var(--n-900); }
+  .fd-ico { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tone) 13%, white); color: var(--tone); }
+  .fd-ico svg { width: 18px; height: 18px; }
+  .fd-ico.orange { --tone: var(--brand-500); }
+  .fd-ico.gold { --tone: var(--gold-500); background: color-mix(in srgb, var(--brand-200) 42%, white); }
+  .fd-ico.green { --tone: var(--success-500); }
+  .fd-ico.purple { --tone: var(--discover-500); }
+  .fd-ico.slate { --tone: var(--n-700); background: var(--n-200); }
+
+  /* The settings panel — same layout as 设置-场景化/index.html */
+  .set { position: relative; width: 100%; max-width: 760px; max-height: 100%; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 14px; box-shadow: var(--elevated); overflow: hidden; display: flex; flex-direction: column; }
+  .set-head { display: flex; align-items: center; gap: 12px; padding: 16px 14px 14px 20px; border-bottom: 1px solid var(--n-200); }
+  .set-id { flex: 1; min-width: 0; }
+  .panel-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -0.32px; color: var(--n-900); }
+  .panel-sub { margin: 2px 0 0; font-size: 13.5px; color: var(--n-700); }
+  .set-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .set-body > * { flex: 0 0 auto; }
+  .set-sec { display: flex; flex-direction: column; }
+  .set-cap { margin-bottom: 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--n-600); display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .set-cap em { font-style: normal; font-weight: 500; }
+  .set-row { margin: 0 -8px; padding: 5px 8px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+  .set-label { font-size: 13.5px; font-weight: 600; color: var(--n-800); }
+  .set-row .seg-btn:not(.active):hover { color: var(--n-900); }
+  .muted { font-size: 12px; line-height: 17px; color: var(--n-600); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { min-height: 28px; padding: 3px 4px 3px 11px; border-radius: 999px; background: var(--n-warm); border: 1px solid var(--n-300); display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--n-900); overflow-wrap: anywhere; }
+  .pill .x-btn { width: 22px; height: 22px; flex-basis: 22px; border-radius: 50%; font-size: 11px; }
+  .pill.src { padding: 3px 11px; font-weight: 600; color: var(--n-700); }
+  .pill.src.used { background: var(--brand-50); border-color: color-mix(in srgb, var(--brand-500) 32%, white); color: var(--brand-600); font-weight: 700; }
+  .cand-bar { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+  .cand { margin-top: 8px; border: 1px solid var(--n-300); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .cand-search { height: 34px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--n-200); background: var(--n-warm); font-size: 13px; outline-offset: -2px; }
+  .cand-search::placeholder { color: var(--n-600); }
+  .cand-rows { max-height: 222px; overflow-y: auto; }
+  .cand-row { min-height: 37px; padding: 3px 8px 3px 12px; display: flex; align-items: center; gap: 4px 12px; border-bottom: 1px solid var(--n-200); font-size: 13px; }
+  .cand-row b { font-weight: 700; color: var(--n-900); white-space: nowrap; }
+  .cand-row b i { font-style: normal; font-weight: 500; color: var(--n-600); }
+  .cand-info { flex: 1; min-width: 0; font-size: 12.5px; color: var(--n-700); }
+  .cand-state { font-size: 12.5px; font-weight: 600; color: var(--n-600); white-space: nowrap; padding-right: 4px; }
+  .cand-row.off b, .cand-row.off .cand-info { color: var(--n-600); font-weight: 500; }
+  .cand-row.off { background: var(--n-warm); }
+  .cand-foot { padding: 7px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .live { margin-left: 7px; padding: 1px 6px; border-radius: 5px; background: var(--n-100); font-size: 11.5px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--n-600); white-space: nowrap; }
+  .flow-name .live { margin-left: 4px; }
+  .set-row .pills { justify-content: flex-end; }
+  .pill.sm { min-height: 26px; padding: 1px 2px 1px 9px; font-size: 12px; }
+  .proto-sim { margin-left: auto; }
+  .set-value { font-size: 12.5px; font-weight: 600; color: var(--n-700); text-align: right; }
+  .rule-add { margin-top: 8px; display: flex; gap: 8px; }
+  .rule-add input, .pop input { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--n-300); background: var(--n-0); font-size: 13px; }
+  .rule-add input::placeholder, .pop input::placeholder, .learn textarea::placeholder { color: var(--n-600); }
+  .learn { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .learn textarea { width: 100%; height: 64px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--n-300); background: var(--n-0); font-size: 13px; line-height: 19px; resize: none; }
+  .says { display: flex; flex-direction: column; gap: 6px; }
+  .say { display: flex; align-items: flex-start; gap: 2px; padding-right: 5px; border-radius: 8px; background: var(--n-warm); border-left: 2.5px solid var(--n-300); }
+  .say.on { border-left-color: var(--brand-500); }
+  .say.note.on { border-left-color: var(--n-700); }
+  .say-pick { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 9px 6px 9px 11px; font-size: 13px; line-height: 19px; color: var(--n-700); }
+  .say.on .say-pick { color: var(--n-900); }
+  .say-dot { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 2.5px; border-radius: 50%; border: 1.5px solid var(--n-400); background: var(--n-0); }
+  .say.on .say-dot { border: 4.5px solid var(--brand-500); }
+  .say-body { display: flex; flex-direction: column; gap: 3px; }
+  .say-from { font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--n-600); }
+  .say-from b { margin-left: 6px; font-weight: 700; color: var(--brand-600); }
+  .say .x-btn { margin-top: 5px; }
+  .quote-cap { margin: 12px 0 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--n-600); }
+  .sp-quote { padding: 10px 13px; border-radius: 8px; background: var(--n-warm); border-left: 2.5px solid var(--brand-500); font-size: 13px; line-height: 19px; color: var(--n-900); }
+  .sp-quote.note { border-left-color: var(--n-700); }
+  .set-guard { padding-top: 12px; border-top: 1px solid var(--n-200); display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .set-foot { padding: 12px 20px; border-top: 1px solid var(--n-300); background: var(--n-warm); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .flow { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: thin; margin: -2px; padding: 2px; }
+  .flow-card { flex: 1 0 100px; min-width: 0; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
+  .flow-card.trg { background: var(--n-warm); }
+  .flow-name { font-size: 13px; font-weight: 700; color: var(--n-900); }
+  .flow-cond { font-size: 12px; line-height: 16px; color: var(--n-700); }
+  .flow-arrow { flex: 0 0 22px; display: flex; align-items: center; justify-content: center; color: var(--n-400); font-size: 15px; }
+  .flow-arrow::after { content: '→'; }
+  .hl { animation: setHl 1500ms ease-out; }
+  @keyframes setHl { 0%, 35% { background: color-mix(in srgb, var(--brand-200) 42%, white); } }
+
+  /* Quiet hours / pause dates popover */
+  .pop { position: absolute; right: 16px; bottom: 66px; width: 340px; padding: 14px; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 12px; box-shadow: var(--elevated); display: flex; flex-direction: column; gap: 12px; z-index: 5; }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--n-900); }
+  .pop-row { display: flex; flex-direction: column; gap: 6px; }
+  .pop-row > span { font-size: 12px; font-weight: 700; color: var(--n-600); }
+  .pop form { display: flex; gap: 6px; flex: 1 0 100%; }
+  .pop input { height: 30px; }
+
+  /* Chat side bar — same look as the demo's chat */
+  .chat { flex: 0 0 380px; min-width: 0; display: flex; flex-direction: column; background: var(--n-warm); border-left: 1px solid var(--n-300); }
+  .chat-av { width: 30px; height: 30px; border-radius: 10px; flex: 0 0 30px; background: linear-gradient(145deg, #FFF7F0 0%, #FFE5CE 100%); border: 1px solid #FAD7BE; display: flex; align-items: center; justify-content: center; color: var(--brand-500); }
+  .chat-av svg { width: 60%; height: 60%; display: block; }
+  .chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; background: var(--n-0); border-bottom: 1px solid var(--n-200); }
+  .chat-id { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 17px; }
+  .chat-id b { font-size: 14px; font-weight: 700; color: var(--n-900); }
+  .chat-id span { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--success-600); }
+  .chat-id i { width: 6px; height: 6px; border-radius: 50%; background: var(--success-500); }
+  .chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .cm { display: flex; align-items: flex-start; gap: 8px; }
+  .cm.new, .cr.new { animation: cmIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes cmIn { from { opacity: 0; transform: translateY(6px); } }
+  .cm.me { justify-content: flex-end; }
+  .cm .chat-av { width: 26px; height: 26px; flex-basis: 26px; border-radius: 9px; }
+  .cm.ai + .cm.ai { margin-top: -4px; }
+  .cm.ai + .cm.ai .chat-av { visibility: hidden; }
+  .cm-b { max-width: 286px; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 19.5px; overflow-wrap: anywhere; }
+  .cm.ai .cm-b { background: var(--n-0); border: 1px solid var(--n-300); border-top-left-radius: 4px; color: var(--n-900); }
+  .cm.me .cm-b { background: var(--n-900); color: var(--n-0); border-bottom-right-radius: 4px; }
+  .chat-foot { padding: 10px 12px 12px; background: var(--n-0); border-top: 1px solid var(--n-200); display: flex; flex-direction: column; gap: 10px; }
+  .chat-replies { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chat-replies:empty { display: none; }
+  .cr { min-height: 32px; padding: 5px 12px; border-radius: 16px; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; border: 1px solid color-mix(in srgb, var(--brand-500) 32%, white); background: var(--brand-50); font-size: 13px; line-height: 18px; font-weight: 700; color: var(--brand-600); transition: background-color 150ms ease-out; }
+  .cr:hover { background: color-mix(in srgb, var(--brand-500) 16%, white); }
+  .cr.main { background: var(--brand-500); border-color: var(--brand-500); color: var(--n-0); }
+  .cr.main:hover { background: var(--brand-600); }
+  .cr.quiet { background: transparent; border-color: transparent; font-weight: 600; color: var(--n-700); }
+  .cr.quiet:hover { background: var(--n-100); color: var(--n-900); }
+  .cr-rec { padding: 0 6px; border-radius: 999px; background: var(--n-0); border: 1px solid color-mix(in srgb, var(--success-500) 35%, white); font-size: 10.5px; line-height: 16px; font-weight: 700; color: var(--success-600); }
+  .chat-form { height: 42px; padding: 0 6px 0 13px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: flex; align-items: center; gap: 6px; }
+  .chat-form:focus-within { border-color: var(--brand-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 14%, transparent); }
+  .chat-form input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 13.5px; color: var(--n-900); }
+  .chat-form input::placeholder { color: var(--n-600); }
+  .chat-form button { width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px; background: var(--brand-500); color: var(--n-0); display: flex; align-items: center; justify-content: center; }
+  .chat-form button:hover { background: var(--brand-600); }
+  .chat-form button svg { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { .hl, .cm.new, .cr.new { animation: none; } .btn, .seg-btn, .cr { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="proto">
+  <span><b>Prototype</b> · task settings · Kevin version</span>
+  <div class="proto-tabs" id="tabs"></div>
+  <button class="proto-tab proto-sim" id="sim" data-week="1" type="button" aria-pressed="false">Simulate next week</button>
+</div>
+<div class="shell">
+  <div class="stage"><div class="set" id="set" role="dialog" aria-label="Settings"></div></div>
+  <aside class="chat" aria-label="Chat">
+    <div class="chat-head">
+      <span class="chat-av" id="av"></span>
+      <div class="chat-id"><b>Growth Agent</b><span><i aria-hidden="true"></i>Online</span></div>
+    </div>
+    <div class="chat-log" id="log" aria-live="polite"></div>
+    <div class="chat-foot">
+      <div class="chat-replies" id="replies"></div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" autocomplete="off" placeholder="Answer in your own words" aria-label="Message">
+        <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  /* ───────── DATA: every word and number on screen lives here ───────── */
+  const BIZ = 'KLŌS Fine Pet Salon';
+  const HI = name => `Hi ${name}, it’s the AI assistant at ${BIZ}.`;
+  const ICONS = {
+    star: '<path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4-4.7-4.5 6.45-.9z"/>',
+    lead: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    rebook: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M15.2 14.2a3.4 3.4 0 1 0 .5 2.6"/><path d="M15.6 12.4v2.2h-2.2"/>',
+    winback: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    spark: '<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>'
+  };
+  const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // The three wordings he can add after the default one. Each rewrites only the opener of the default example
+  // (“Hi Dana, it’s the AI assistant at KLŌS Fine Pet Salon.”) — n is the client's first name. MAX_ADDED = how many he can add.
+  const MAX_ADDED = 3;
+  const OPENERS = [null,
+    (n, evening) => evening ? `“Good evening — we wanted to reach out personally. It’s the AI assistant at ${BIZ}.` : `“Good morning! We wanted to reach out personally — it’s the AI assistant at ${BIZ}.`,
+    n => `“Hi ${n} — AI assistant at ${BIZ} here, keeping it short.`,
+    n => `“Hello ${n}, this is the AI assistant at ${BIZ}, writing on behalf of the whole team.`];
+  const LEARN_HINT = 'Write or paste how you’d say it — I’ll learn from it.';
+  const SAY = { single: 'Written from your past messages', a: 'From your past messages', b: 'From what you just added', use: 'In use', add: '+ Add your own', busy: 'Learning…' };
+  const LEARN_EXAMPLE = 'Good morning! We wanted to reach out personally — we have a few openings this Tuesday and would love to see you and your companion.';
+  const SKIP_HINT = 'Skip someone in your own words — like “Anyone who complained in the last 3 months”';
+  const SKIP_NOTE = 'Skipped clients aren’t forgotten — when one is due, I tell you.';
+  const UNITS = { clients: ['client', 'clients'], leads: ['lead', 'leads'], visits: ['visit', 'visits'] };
+  const QUIET_NOTE = 'Only for conversations I start. If someone writes in, I answer.';
+  const guardText = q => `I start conversations ${q.days.length ? 'Mon–Sat' : 'every day'}, ${q.hours.length ? '9 AM–7 PM' : 'any time'} · replies go out any time · one contact per client every 7 days · every message has an opt-out · AI calls say they’re AI.`;
+
+  // LIVE = values that change week to week. They are data, not copy: row names and options never contain them.
+  // Two sets so the prototype bar's "Simulate next week" can show them moving. A row or pill whose value is 0 is hidden.
+  const LIVE_SETS = [
+    { reached: 321, cant: 184, afterPct: 42, newTo: 'Taya, Gracie', left: 11, frequent: 40, full: 'Erika', recurring: 25, rebookFlow: 3, inactive: 126, lapsedFlow: 5, due: 16, lapsed: 83, leads: 9, visits: 55 },
+    { reached: 334, cant: 171, afterPct: 39, newTo: 'Gracie, Taya', left: 9, frequent: 43, full: 'Erika, Diver', recurring: 27, rebookFlow: 0, inactive: 126, lapsedFlow: 4, due: 14, lapsed: 80, leads: 11, visits: 52 }
+  ];
+  const HAND = { label: 'Hand back to me', none: 'Front desk first', all: ['Price', 'Complaints', 'Injuries', 'Asks for me'], say: { Price: 'price', Complaints: 'complaints', Injuries: 'injuries', 'Asks for me': 'anyone who asks for you' } };
+
+  // settings = [{ key, label, live?: [LIVE key, V => text], options: [[value, label]] }] — the first option is the default.
+  // skip = prefilled pills [{ label, live?: LIVE key }]; cards(o, V) = flow cards [name, condition, live value?];
+  // quote(o) = { cap, text, note? } — names and numbers are allowed there, it is an example.
+  const TASKS = [
+    {
+      id: 'rebook', tab: 'Rebooking', name: 'Due-for-groom rebooking', aim: 'When a dog is due, someone invites them back', icon: 'rebook', tone: 'green',
+      settings: [
+        { key: 'pick', label: 'Your Rebook reminder', live: ['reached', V => `${V.reached} reached`], options: [['after', 'After it'], ['cant', 'Only who it misses'], ['replace', 'Replace it']] },
+        { key: 'reach', label: 'Can’t be texted', live: ['cant', V => `${V.cant} now`], options: [['email', 'Email'], ['list', 'Call list'], ['leave', 'Skip']] }
+      ],
+      skip: [{ label: 'On recurring', live: 'recurring' }, { label: 'In your Rebook flow', live: 'rebookFlow' }],
+      list: { unit: 'clients', total: 'due', tail: '', why: ['on a recurring schedule', 'in your Rebook flow'], rows: [
+        ['Dana K.', 'Biscuit', 'Due Thu · usual groomer Erika'], ['Marcus T.', 'Pepper', 'Due Thu · can’t be texted'], ['Helen R.', 'Mochi', 'Due Fri · every 6 weeks'],
+        ['Omar D.', 'Ziggy', 'Due Fri · can’t be texted'], ['Laura B.', 'Coco', 'Due Sat · standing slot with Gracie', 0], ['Chris V.', 'Tucker', 'Due Sat · Rebook reminder sent Mon', 1],
+        ['Nina F.', 'Bella', 'Due Mon · every 4 weeks'], ['Sam W.', 'Rosie', 'Due Tue · can’t be texted'], ['Joy L.', 'Archie', 'Due Tue · usual groomer Diver'], ['Pat H.', 'Luna', 'Due Wed · every 8 weeks']
+      ] },
+      cards: (o, V) => [
+        o.pick === 'replace' ? ['Trigger', 'Due, nothing booked · Text in your words'] : ['Trigger', 'Your Rebook reminder sent'],
+        ...(o.pick === 'cant' ? [] : [['Reply', 'I answer and book']]),
+        ...(o.pick === 'after' ? [['5 days, no booking', 'Text in your words']] : []),
+        ...(o.reach === 'leave' || !V.cant ? [] : [['Can’t be texted', o.reach === 'email' ? 'Email · ask at pick-up' : 'Morning call list', V.cant]]),
+        ['Done', 'Booked, or their next cycle']
+      ],
+      quote: o => {
+        if (o.pick === 'cant' && o.reach !== 'email') return { cap: 'No message from me · example for Dana K. · Biscuit (Sample)', note: true, text: o.reach === 'list' ? 'On Acer’s call list this morning: Dana K. · Biscuit — due this week, can’t be texted. Erika has Thursday at 10:30 AM or Friday at 1:00 PM.' : 'With these two choices I don’t contact anyone for this task. Your Rebook reminder runs as it does today.' };
+        const cap = o.pick === 'after' ? 'Text, 5 days after your reminder' : o.pick === 'cant' ? 'Email, to a client your reminder can’t text' : 'Text, when the dog is due';
+        return { cap: `${cap} · example for Dana K. · Biscuit (Sample)`, text: `“${HI('Dana')} Biscuit is due for his next CoatCare visit this week. Erika has Thursday at 10:30 AM or Friday at 1:00 PM — would either work for you and your companion?”` };
+      }
+    },
+    {
+      id: 'winback', tab: 'Win back', name: 'Win back lapsed clients', aim: 'Bring back clients who haven’t been in for 60–365 days', icon: 'winback', tone: 'purple',
+      settings: [
+        { key: 'jason', label: 'Groomer left', live: ['left', V => `${V.left} now`], options: [['diver', 'Introduce new'], ['mine', 'Leave to me']] },
+        { key: 'first', label: 'First contact', options: [['text', 'Text'], ['call', 'Call'], ['list', 'Call list']] }
+      ],
+      skip: [{ label: 'Marked inactive', live: 'inactive' }, { label: 'In your Lapsed flow', live: 'lapsedFlow' }],
+      list: { unit: 'clients', total: 'lapsed', tail: '', why: ['marked inactive in July', 'in your Lapsed flow'], rows: [
+        ['Alicia W.', 'Milo', 'Last visit May 28 · saw Jason', 'left'], ['Greg P.', 'Hank', 'Last visit Jun 3 · saw Jason', 'left'], ['Tina M.', 'Daisy', 'Last visit Apr 12 · saw Jason', 'left'],
+        ['Renee L.', 'Poppy', 'Last visit Aug 19 · saw Gracie'], ['Victor S.', 'Bruno', 'Last visit Jul 8 · saw Erika'], ['Amy C.', 'Teddy', 'Last visit Mar 2 · saw Diver', 0],
+        ['Dev N.', 'Kiwi', 'Last visit Sep 30 · Lapsed Clients message sent Tue', 1], ['Carol J.', 'Scout', 'Last visit Jun 21 · saw Diver'], ['Ian O.', 'Maple', 'Last visit Feb 14 · saw Erika'], ['Beth Y.', 'Finn', 'Last visit Aug 2 · saw Taya']
+      ] },
+      cards: o => [
+        ['Trigger', 'After your Lapsed Clients message · 7 days, no booking'],
+        ['Step 1', { text: 'Text or email, in your words', call: 'Call', list: 'Your call list' }[o.first]],
+        o.first === 'text' ? ['No reply', 'Call'] : ['No answer', 'Text, in your words'],
+        ['Booked', 'Straight into the calendar'],
+        ['Done', o.jason === 'mine' ? 'Groomer-left clients wait for you' : 'Booked or opted out']
+      ],
+      quote: o => {
+        const mine = o.jason === 'mine';
+        const who = mine ? 'Renee L. · Poppy (Sample)' : 'Alicia W. · Milo (Sample) · Jason’s client';
+        if (o.first === 'list') return { cap: `Note on the call list for you and Acer · ${who}`, note: true, text: mine ? 'Renee L. · Poppy — last in August, 5 visits with Gracie. Offer Gracie, Wednesday at 11:00 AM.' : 'Alicia W. · Milo — last in May, always with Jason. Introduce Diver: Wednesday at 11:00 AM.' };
+        const dog = mine ? 'Poppy' : 'Milo', name = mine ? 'Renee' : 'Alicia';
+        const mid = mine ? 'Gracie has Wednesday at 11:00 AM.' : 'Jason is no longer with us, and Diver would love to look after Milo — he has Wednesday at 11:00 AM.';
+        return { cap: `${o.first === 'call' ? 'Call opening' : 'Text'} · example for ${who}`, text: `“${HI(name)} It’s been a little longer than usual since ${dog}’s last CoatCare appointment. ${mid} Shall I hold it for you?”` };
+      }
+    },
+    {
+      id: 'lead', tab: 'New lead', name: 'New lead follow-up', aim: 'Get every prospect to a first appointment', icon: 'lead', tone: 'orange',
+      settings: [
+        { key: 'after', label: 'After hours', live: ['afterPct', V => `${V.afterPct}% of leads`], options: [['now', 'Reply now'], ['wait', 'Next morning']] },
+        { key: 'with', label: 'New clients go to', live: ['newTo', V => `now: ${V.newTo}`], options: [['new', 'Least booked'], ['any', 'Earliest'], ['choose', 'Their choice']] }
+      ],
+      skip: [{ label: 'Got your booking text today' }],
+      list: { unit: 'leads', total: 'leads', tail: ' this week', why: ['got your Abandoned Booking message'], rows: [
+        ['Megan P.', 'Waffles', 'Website form · Fri 6:37 PM'], ['Jordan A.', 'Nova', 'Missed call · Sat 10:12 AM'], ['Elena G.', 'Bao', 'Website form · Sun 2:40 PM'],
+        ['Tyler K.', 'Moose', 'Online booking, not finished · today 11:05 AM', 0], ['Sofia R.', 'Pixel', 'Text · Mon 7:55 PM'], ['Ben H.', 'Clover', 'Website form · Tue 9:20 AM'],
+        ['Rachel Z.', 'Otto', 'Missed call · Wed 5:48 PM'], ['Kai M.', 'Sushi', 'Website form · Thu 8:15 AM']
+      ] },
+      cards: o => [
+        ['Trigger', 'New lead'],
+        ['Step 1', 'Open hours · within 5 min · Text'],
+        ['After hours', o.after === 'now' ? 'Text right away, offer times' : 'Text at 9 AM, offer times'],
+        ['Day 2', 'No reply, no booking · Text'],
+        ['Day 7', 'Still no reply · Email']
+      ],
+      quote: o => {
+        const slot = { new: 'Taya has (1) Tuesday at 10:30 AM or (2) Thursday at 2:00 PM.', any: 'Our first openings are (1) Monday at 3:00 PM with Diver or (2) Tuesday at 10:30 AM with Taya.', choose: '(1) Taya has Tuesday at 10:30 AM and (2) Gracie has Thursday at 2:00 PM — or tell me who you’d like.' }[o.with];
+        const who = ' · example for Megan P. · Waffles (Sample)';
+        if (o.after === 'now') return { evening: true, cap: 'Text, Friday 6:38 PM — one minute after she asked' + who, text: `“${HI('Megan')} Thanks for reaching out about a groom for Waffles. We’re closed for the evening, but I can book you in now. ${slot} Reply 1 or 2, or tell me a day that suits you.”` };
+        return { cap: 'Text, Saturday 9:00 AM — she asked Friday at 6:37 PM' + who, text: `“${HI('Megan')} Thanks for reaching out last night about a groom for Waffles. ${slot} Reply 1 or 2, or tell me a day that suits you.”` };
+      }
+    },
+    {
+      id: 'recurring', tab: 'Recurring', name: 'Recurring schedule invite', aim: 'Invite regulars to a standing slot', icon: 'repeat', tone: 'slate',
+      settings: [
+        { key: 'who', label: 'Frequent clients', live: ['frequent', V => `${V.frequent} now`], options: [['desk', 'At pick-up'], ['text', 'Text'], ['both', 'Both']] },
+        { key: 'cap', label: 'Nearly full groomers', live: ['full', V => `now: ${V.full}`], options: [['ask', 'Ask me'], ['half', 'Half their week'], ['none', 'No limit']] }
+      ],
+      skip: [{ label: '2+ no-shows' }],
+      list: { unit: 'clients', total: 'frequent', tail: '', why: ['2 or more no-shows'], rows: [
+        ['Brett S.', 'Juno', '22 visits this year · every 2 weeks'], ['Tessa B.', 'Remy', '9 visits · every 4 weeks'], ['Hannah D.', 'Winston', '12 visits · every 4 weeks'],
+        ['Luis E.', 'Nala', '10 visits · every 3 weeks'], ['Grace T.', 'Ollie', '8 visits · every 4 weeks · 2 no-shows', 0], ['Paul T.', 'Otis', '11 visits · every 4 weeks'],
+        ['Mia C.', 'Bear', '13 visits · every 4 weeks'], ['Noah F.', 'Lulu', '9 visits · every 3 weeks'], ['Zoe K.', 'Gus', '14 visits · every 2 weeks'], ['Eric L.', 'Honey', '8 visits · every 4 weeks']
+      ] },
+      cards: o => [
+        ['Trigger', '3rd visit, no standing slot'],
+        ...(o.who === 'text' ? [['After the visit', 'Text']] : [['In today', 'I tell you who and what to offer'], ['Left without one', o.who === 'both' ? 'Text' : 'Back on your list next visit']]),
+        ['Joined', { ask: 'Nearly full groomer: I ask you', half: 'Nearly full groomer: half their week', none: 'Any open spot' }[o.cap]],
+        ['Done', 'Joined or no response']
+      ],
+      quote: o => o.who === 'text'
+        ? { cap: 'Text, after the visit · example for Brett S. · Juno (Sample)', text: `“${HI('Brett')} Juno has been in 22 times this year — would you like a standing spot with Erika, Tuesdays at 10:00 AM, every 2 weeks? Same groomer, same time, and you can move a visit anytime.”` }
+        : { cap: 'Today’s note for you and Acer · example', note: true, text: '“In today at 2:00 PM: Brett S. with Juno (Sample) — 22 visits this year, nothing booked ahead. Offer every 2 weeks with Erika, Tuesdays at 10 AM.”', vs: [' Say it your way: “We wanted to reach out personally — would a standing spot help?”', ' Short version: “Want the same slot every 2 weeks?”', ' Formal version: “May we reserve a standing appointment for Juno?”'] }
+    },
+    {
+      id: 'review', tab: 'Review', name: 'Post-visit review', aim: 'Ask for a rating after every visit', icon: 'star', tone: 'gold',
+      settings: [
+        { key: 'low', label: 'Unhappy clients', options: [['owner', 'Me'], ['acer', 'Front desk']] }
+      ],
+      skip: [{ label: 'First visits' }, { label: 'Complaint or refund' }],
+      list: { unit: 'visits', total: 'visits', tail: ' this week', why: ['first visit', 'complaint note or refund'], rows: [
+        ['Priya N.', 'Olive', 'Today 11:30 AM · Taya'], ['Megan P.', 'Waffles', 'Today 1:00 PM · Taya · first visit', 0], ['Wes G.', 'Rex', 'Today 2:15 PM · Erika · refund issued', 1],
+        ['Dana K.', 'Biscuit', 'Thu 10:30 AM · Erika'], ['Brett S.', 'Juno', 'Tue 10:00 AM · Erika'], ['Helen R.', 'Mochi', 'Fri 9:00 AM · Gracie'],
+        ['Carl B.', 'Duke', 'Fri 3:30 PM · Diver'], ['Ivy S.', 'Pearl', 'Sat 12:00 PM · Gracie · first visit', 0], ['Owen J.', 'Ace', 'Sat 2:00 PM · Diver'], ['Lena V.', 'Fig', 'Mon 9:30 AM · Taya']
+      ] },
+      cards: o => [
+        ['Trigger', 'Visit checked out'],
+        ['Ask', '2 hours after pick-up'],
+        ['Happy', 'Google'],
+        ['Not happy', o.low === 'owner' ? 'You' : 'Front desk'],
+        ['Done', 'Rated or reminded once']
+      ],
+      quote: () => ({ cap: 'Text, 2 hours after pick-up · example for Priya N. · Olive (Sample)', text: `“${HI('Priya')} How did Taya do with Olive today? Reply with 1 to 5 — we read every one.”` })
+    }
+  ];
+  const T = id => TASKS.find(t => t.id === id);
+
+  // Chat script. Only Due-for-groom rebooking has a full conversation.
+  const CHAT = {
+    other: 'Everything here is set from your data. Change anything, or turn it on.',
+    typed: 'Change any row in the panel, or turn it on when you’re ready.',
+    open: ['Let’s set up Due-for-groom rebooking. First, one question I’ll only ask once.', 'You sent 1,109 texts yourself in the last 8 weeks. I’ll take the routine ones. Which conversations should still come to you?'],
+    hand: [
+      { label: 'Try: “Anything about price, a complaint, or a dog that got hurt. And anyone who asks for me.”', say: 'Anything about price, a complaint, or a dog that got hurt. And anyone who asks for me.', reply: 'Got it. Those come to you with the thread and a draft reply — not to Acer. Everything else I answer, day or night.', tags: HAND.all },
+      { label: 'Just complaints', reply: 'Got it. Complaints come to you with the thread and a draft reply — not to Acer. Everything else I answer, day or night.', tags: ['Complaints'] },
+      { label: 'Nothing — Acer first', reply: 'Got it. Anything I can’t settle goes to Acer first, with the thread and a draft reply. Everything else I answer, day or night.', tags: [] }
+    ],
+    q: {
+      pick: 'Your Rebook reminder reached 321 clients in 8 weeks, and 32 of 131 booked off the email. I’d leave it running. Where do I pick up?',
+      reach: '184 clients never got that reminder — they haven’t agreed to marketing texts. What should I do with them?'
+    },
+    reply: {
+      pick: { after: 'Good — your reminder goes first. I take the replies, and anyone still not booked 5 days later.', cant: 'OK — your reminder keeps running. I only take the clients it can’t reach.', replace: 'OK — I send the reminders myself, in your words. Your Rebook reminder stays as it is until you switch it off.' },
+      reach: { email: 'OK — I’ll email them, and give Acer a short list each morning of who to ask at pick-up.', list: 'OK — Acer gets a short call list each morning.', leave: 'OK — I won’t contact them.' }
+    },
+    sum: {
+      pick: { after: 'your Rebook reminder keeps running · I answer replies and follow up after 5 days', cant: 'your Rebook reminder keeps running · I only take the clients it can’t reach', replace: 'I send the reminders in your words and answer replies' },
+      reach: { email: 'the 184 get an email and a consent ask at pick-up', list: 'the 184 go on Acer’s call list', leave: 'the 184 are left alone' }
+    },
+    pickHint: 'Pick one of the options below — or change it in the panel.',
+    change: 'Sure — change any row in the panel. Turn it on when it looks right.'
+  };
+
+  /* ───────── STATE ───────── */
+  const state = {
+    id: TASKS[0].id,
+    tasks: Object.fromEntries(TASKS.map(t => [t.id, { o: Object.fromEntries(t.settings.map(s => [s.key, s.options[0][0]])), skip: t.skip.map((_, i) => i), picked: [], list: false, find: '', on: false }])),
+    added: [], sel: 0, learning: false, learnOpen: false, learnDraft: '',
+    quiet: { open: false, days: ['Sundays'], hours: ['Before 9 AM, after 7 PM'], dates: ['Dec 24–26'], adding: false },
+    chat: Object.fromEntries(TASKS.map(t => [t.id, { log: [], shown: 0, step: 0 }])),
+    handTags: [...HAND.all], week: 0, hlLive: false, hlRow: null, hlQuote: false
+  };
+  let prev = { id: null, cards: [], text: '' };
+
+  /* ───────── PANEL ───────── */
+  // a = the example written from his past messages; texts[1..3] = the same example in each added wording.
+  // A note for Kevin or Acer only has other wordings if it carries its own (vs); otherwise texts[i] equals the default.
+  function quotesOf(t, o) {
+    const a = t.quote(o);
+    return { a, texts: OPENERS.map((f, i) => !i ? a.text : a.vs ? a.text + a.vs[i - 1] : a.note ? a.text : a.text.replace(/^“Hi ([^,]+), it’s the AI assistant at [^.]+\./, (_, n) => f(n, a.evening))) };
+  }
+  const plural = (n, unit) => `${n} ${UNITS[unit][n === 1 ? 0 : 1]}`;
+  const live = () => LIVE_SETS[state.week];
+  // s.skip holds prefilled pills by index into t.skip, and anything he typed as a string.
+  const pillOn = (t, it) => typeof it === 'string' || !t.skip[it].live || live()[t.skip[it].live] > 0;
+  function skipOf(t, s) {
+    const V = live();
+    return [...s.skip.map((it, i) => ({ it, i })).filter(x => pillOn(t, x.it)).map(({ it, i }) => ({ label: typeof it === 'string' ? it : t.skip[it].label + (t.skip[it].live ? ` · ${V[t.skip[it].live]}` : ''), del: `rule:${i}` })),
+      ...(t.id === 'winback' && s.o.jason === 'mine' && V.left ? [{ label: `Groomer left · ${V.left}`, del: 'jason' }] : []),
+      ...(s.picked.length ? [{ label: `${plural(s.picked.length, t.list.unit)} you picked`, del: 'picked' }] : [])];
+  }
+  // Why a row is already skipped by a rule pill ('' = it isn't). The pills and the list are the same thing.
+  function ruleOf(t, s, row) {
+    if (row[3] === 'left') return s.o.jason === 'mine' && live().left ? 'groomer left' : '';
+    return row[3] !== undefined && s.skip.includes(row[3]) && pillOn(t, row[3]) ? t.list.why[row[3]] : '';
+  }
+  function listHtml(t, s) {
+    const L = t.list, f = s.find.trim().toLowerCase();
+    return `<div class="cand">
+      <input class="cand-search" type="text" autocomplete="off" data-find="1" value="${esc(s.find)}" placeholder="Search by name" aria-label="Search by name">
+      <div class="cand-rows">${L.rows.map((r, i) => {
+        const why = ruleOf(t, s, r), picked = s.picked.includes(i);
+        return `<div class="cand-row${why || picked ? ' off' : ''}" data-name="${esc((r[0] + ' ' + r[1]).toLowerCase())}"${f && !(r[0] + ' ' + r[1]).toLowerCase().includes(f) ? ' hidden' : ''}>
+          <b>${r[0]} · ${r[1]} <i>(Sample)</i></b><span class="cand-info">${r[2]}</span>
+          ${why ? `<span class="cand-state">Skipped · ${why}</span>` : picked ? `<span class="cand-state">Skipped · <button class="link" data-unpick="${i}" type="button">Undo</button></span>` : `<button class="btn btn-secondary btn-sm" data-pick="${i}" type="button" aria-label="Skip ${r[0]}">Skip</button>`}
+        </div>`; }).join('')}</div>
+      <div class="cand-foot"><span class="muted">Showing ${L.rows.length} of ${live()[L.total]}</span><span class="muted">${SKIP_NOTE}</span></div>
+    </div>`;
+  }
+
+  function render() {
+    const t = T(state.id), s = state.tasks[t.id], o = s.o, q = state.quiet, V = live(), hlV = state.hlLive ? ' hl' : '';
+    const sim = document.getElementById('sim'); sim.classList.toggle('active', !!state.week); sim.setAttribute('aria-pressed', !!state.week);
+    document.getElementById('tabs').innerHTML = TASKS.map(x => `<button class="proto-tab ${x.id === t.id ? 'active' : ''}" data-tab="${x.id}" type="button">${x.tab}${state.tasks[x.id].on ? '<i>● on</i>' : ''}</button>`).join('');
+    const el = document.getElementById('set');
+    const body = el.querySelector('.set-body');
+    const same = prev.id === t.id;
+    const top = same && body && !state.hlRow ? body.scrollTop : 0;
+    const cards = t.cards(o, V), { a, texts } = quotesOf(t, o);
+    const shown = state.added.filter(i => texts[i] !== a.text), two = shown.length > 0, sel = shown.includes(state.sel) ? state.sel : 0, sig = texts.join('|'), hl = state.hlQuote || (same && prev.text !== sig) ? ' hl' : '';
+    const say = (text, on, key) => `<div class="say${on ? ' on' : ''}${a.note ? ' note' : ''}${hl}"><button class="say-pick" data-say="${key}" role="radio" aria-checked="${on}" type="button"><i class="say-dot"></i><span class="say-body"><span>${text}</span><span class="say-from">${key ? SAY.b : SAY.a}${on ? `<b>${SAY.use}</b>` : ''}</span></span></button>${key ? `<button class="x-btn" data-delown="${key}" type="button" aria-label="Remove this one you added">✕</button>` : ''}</div>`;
+    const pillX = (label, attr) => `<span class="pill"><span>${esc(label)}</span><button class="x-btn" ${attr} type="button" aria-label="Remove ${esc(label)}">✕</button></span>`;
+    el.innerHTML = `
+      <div class="set-head">
+        <span class="fd-ico ${t.tone}">${icon(t.icon)}</span>
+        <div class="set-id"><h2 class="panel-title">${t.name}</h2><p class="panel-sub">${t.aim}</p></div>
+        ${s.on ? '<span class="tag success">● Running</span>' : ''}
+        <button class="x-btn" data-next="1" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="set-body">
+        <div class="flow">${cards.map((c, i) => `${i ? '<span class="flow-arrow"></span>' : ''}<div class="flow-card${i ? '' : ' trg'}${same && !prev.cards.includes(c.join('|')) ? ' hl' : ''}"><span class="flow-name">${c[0]}${c[2] !== undefined ? `<span class="live${hlV}">${c[2]}</span>` : ''}</span><span class="flow-cond">${c[1]}</span></div>`).join('')}</div>
+        <div class="set-sec">
+          <span class="set-cap">Settings</span>
+          <div class="set-row${state.hlRow === 'hand' ? ' hl' : ''}"><span class="set-label">${HAND.label}</span><span class="pills">${state.handTags.map((x, i) => `<span class="pill sm"><span>${x}</span><button class="x-btn" data-hdel="${i}" type="button" aria-label="Remove ${x}">✕</button></span>`).join('') || `<span class="set-value">${HAND.none}</span>`}</span></div>
+          ${t.settings.filter(r => !r.live || V[r.live[0]]).map(r => `<div class="set-row${state.hlRow === r.key ? ' hl' : ''}"><span class="set-label">${r.label}${r.live ? `<span class="live${hlV}">${r.live[1](V)}</span>` : ''}</span><span class="seg-group">${r.options.map(([v, label]) => `<button class="seg-btn ${o[r.key] === v ? 'active' : ''}" data-opt="${r.key}:${v}" aria-pressed="${o[r.key] === v}" type="button">${label}</button>`).join('')}</span></div>`).join('')}
+        </div>
+        <div class="set-sec">
+          <span class="set-cap">Skip</span>
+          <div class="pills">${skipOf(t, s).map(r => pillX(r.label, `data-del="${r.del}"`)).join('')}</div>
+          <form class="rule-add" data-form="skip">
+            <input type="text" autocomplete="off" placeholder="${SKIP_HINT}" aria-label="Skip someone in your own words">
+            <button class="btn btn-secondary btn-sm" type="submit" style="height:34px">Add</button>
+          </form>
+          <div class="cand-bar"><button class="btn btn-secondary btn-sm" data-list="1" type="button" aria-expanded="${s.list}">Review the list ${s.list ? '▴' : '▾'}</button><span class="muted">${plural(V[t.list.total] - s.picked.length, t.list.unit)}${t.list.tail}</span></div>
+          ${s.list ? listHtml(t, s) : `<span class="muted" style="margin-top:6px">${SKIP_NOTE}</span>`}
+        </div>
+        <div class="set-sec">
+          <span class="set-cap"><span>${a.cap}</span>${two || a.note ? '' : `<em>${SAY.single}</em>`}</span>
+          ${two ? `<div class="says" role="radiogroup" aria-label="Which wording to use">${[0, ...shown].map(i => say(texts[i], i === sel, i)).join('')}</div>` : `<div class="sp-quote${a.note ? ' note' : ''}${hl}">${a.text}</div>`}
+          ${state.learning ? `<span class="muted" style="margin-top:8px">${SAY.busy}</span>` : state.learnOpen ? `<form class="learn" data-form="learn">
+            <textarea placeholder="${LEARN_HINT}" aria-label="How you’d say it">${esc(state.learnDraft)}</textarea>
+            <div class="btn-row"><button class="btn btn-secondary btn-sm" type="submit">Learn</button><button class="btn btn-text btn-sm" data-cancel="1" type="button">Cancel</button><button class="btn btn-text btn-sm" data-example="1" type="button">Use an example</button></div>
+          </form>` : state.added.length >= MAX_ADDED ? '' : `<button class="btn btn-text btn-sm" data-learn="1" type="button" style="align-self:flex-start;margin:6px 0 0 -10px">${SAY.add}</button>`}
+        </div>
+        <div class="set-guard"><span class="muted">${guardText(q)}</span><button class="link" data-quiet="1" type="button" aria-expanded="${q.open}">Quiet hours and pause dates</button></div>
+      </div>
+      <div class="set-foot">
+        <span class="muted">${s.on ? 'Changes apply from the next contact.' : 'Nothing is sent until you turn it on.'}</span>
+        <div class="btn-row">
+          ${s.on ? '<button class="btn btn-primary" data-next="1" type="button">Done</button>'
+            : '<button class="btn btn-text" data-next="1" type="button">Not now</button><button class="btn btn-primary" data-on="1" type="button">Turn on</button>'}
+        </div>
+      </div>
+      ${q.open ? `<div class="pop" role="dialog" aria-label="Quiet hours and pause dates">
+        <div class="pop-head"><span>Quiet hours and pause dates</span><button class="x-btn" data-quiet="1" type="button" aria-label="Close">✕</button></div>
+        <div class="pop-row"><span>Quiet hours</span><div class="pills">${q.days.map((x, i) => pillX(x, `data-qdel="days:${i}"`)).join('')}${q.hours.map((x, i) => pillX(x, `data-qdel="hours:${i}"`)).join('')}${q.days.length + q.hours.length ? '' : '<span class="muted">None</span>'}</div></div>
+        <div class="pop-row"><span>Pause dates</span><div class="pills">${q.dates.map((x, i) => pillX(x, `data-qdel="dates:${i}"`)).join('')}
+          ${q.adding ? '<form data-form="dates"><input type="text" autocomplete="off" placeholder="Like “Jan 1” or “Mar 9–15”" aria-label="Dates to pause"><button class="btn btn-secondary btn-sm" type="submit">Add</button></form>' : '<button class="btn btn-text btn-sm" data-adddates="1" type="button" style="height:28px">Add dates</button>'}</div></div>
+        <span class="muted">${QUIET_NOTE}</span>
+      </div>` : ''}`;
+    el.querySelector('.set-body').scrollTop = top;
+    prev = { id: t.id, cards: cards.map(c => c.join('|')), text: sig };
+    state.hlRow = null; state.hlQuote = false; state.hlLive = false;
+  }
+
+  /* ───────── CHAT ───────── */
+  const ai = (id, text) => state.chat[id].log.push({ text });
+  const me = (id, text) => state.chat[id].log.push({ me: true, text });
+  const optLabel = (key, v) => T('rebook').settings.find(r => r.key === key).options.find(x => x[0] === v)[1];
+
+  function repliesFor(id) {
+    const c = state.chat[id], s = state.tasks[id];
+    if (s.on) { const n = TASKS.find(x => !state.tasks[x.id].on); return n ? [{ label: n.name, act: `tab:${n.id}`, cls: 'main' }] : []; }
+    if (id !== 'rebook') return [{ label: 'Turn on', act: 'on', cls: 'main' }];
+    if (c.step === 0) return CHAT.hand.map((h, i) => ({ label: h.label, act: `hand:${i}` }));
+    if (c.step === 1 || c.step === 2) { const key = c.step === 1 ? 'pick' : 'reach'; return T(id).settings.find(r => r.key === key).options.map(([v, label], i) => ({ label, act: `set:${key}:${v}`, rec: !i })); }
+    return [{ label: 'Turn on', act: 'on', cls: 'main' }, ...(c.step === 3 ? [{ label: 'Change something', act: 'change', cls: 'quiet' }] : [])];
+  }
+
+  function handSum() {
+    const g = state.handTags;
+    if (!g.length) return 'anything I can’t settle goes to Acer';
+    if (g.length === HAND.all.length) return 'price, complaints and injuries come to you';
+    const w = g.map(x => HAND.say[x]);
+    return `${w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]} ${w.length === 1 && g[0] === 'Asks for me' ? 'comes' : 'come'} to you`;
+  }
+  function summary() {
+    const o = state.tasks.rebook.o;
+    return `Here’s the plan: ${CHAT.sum.pick[o.pick]} · ${CHAT.sum.reach[o.reach]} · ${handSum()}. Everything else is set from your data.`;
+  }
+
+  function turnOn(id) {
+    if (state.tasks[id].on) return;
+    state.tasks[id].on = true;
+    const n = TASKS.find(x => !state.tasks[x.id].on);
+    ai(id, `${T(id).name} is on.${n ? ` Next: ${n.name}?` : ' All five are running.'}`);
+  }
+
+  function chatAct(act, typed) {
+    const id = state.id, c = state.chat[id], [kind, a, b] = act.split(':');
+    if (kind === 'tab') { state.id = a; return; }
+    if (kind === 'on') { me(id, 'Turn on'); turnOn(id); return; }
+    if (kind === 'hand') {
+      const h = CHAT.hand[+a]; state.handTags = [...h.tags]; state.hlRow = 'hand';
+      me(id, typed || h.say || h.label); ai(id, h.reply); ai(id, CHAT.q.pick); c.step = 1;
+    } else if (kind === 'set') {
+      state.tasks[id].o[a] = b; state.hlRow = a;
+      me(id, optLabel(a, b)); ai(id, CHAT.reply[a][b]);
+      if (a === 'pick') { ai(id, CHAT.q.reach); c.step = 2; } else { ai(id, summary()); c.step = 3; }
+    } else if (kind === 'change') { me(id, 'Change something'); ai(id, CHAT.change); c.step = 4; }
+  }
+
+  function renderChat() {
+    const id = state.id, c = state.chat[id];
+    if (!c.log.length) (id === 'rebook' ? CHAT.open : [CHAT.other]).forEach(x => ai(id, x));
+    const log = document.getElementById('log');
+    log.innerHTML = c.log.map((m, i) => `<div class="cm ${m.me ? 'me' : 'ai'}${i >= c.shown ? ' new' : ''}">${m.me ? '' : `<span class="chat-av">${icon('spark')}</span>`}<span class="cm-b">${esc(m.text)}</span></div>`).join('');
+    const fresh = c.shown < c.log.length;
+    c.shown = c.log.length;
+    log.scrollTop = log.scrollHeight;
+    document.getElementById('replies').innerHTML = repliesFor(id).map(r => `<button class="cr ${r.cls || ''}${fresh ? ' new' : ''}" data-act="${r.act}" type="button">${esc(r.label)}${r.rec ? '<span class="cr-rec">Recommended</span>' : ''}</button>`).join('');
+  }
+
+  const draw = () => { render(); renderChat(); };
+
+  /* ───────── EVENTS ───────── */
+  document.addEventListener('click', e => {
+    const q = state.quiet;
+    const b = e.target.closest('button');
+    if (!b) { if (q.open && !e.target.closest('.pop')) { q.open = false; q.adding = false; render(); } return; }
+    const d = b.dataset, t = T(state.id), s = state.tasks[state.id];
+    const ta = document.querySelector('.learn textarea');
+    if (ta) state.learnDraft = ta.value;
+    if (q.open && !b.closest('.pop') && !d.quiet) { q.open = false; q.adding = false; }
+    if (d.tab) state.id = d.tab;
+    else if (d.opt) { const [k, v] = d.opt.split(':'); s.o[k] = v; }
+    else if (d.del) { const [k, i] = d.del.split(':'); if (k === 'rule') s.skip.splice(+i, 1); else if (k === 'jason') s.o.jason = t.settings[0].options[0][0]; else s.picked = []; }
+    else if (d.list) { s.list = !s.list; s.find = ''; }
+    else if (d.pick) s.picked.push(+d.pick);
+    else if (d.unpick) s.picked = s.picked.filter(i => i !== +d.unpick);
+    else if (d.week) { state.week = 1 - state.week; state.hlLive = true; }
+    else if (d.hdel) state.handTags.splice(+d.hdel, 1);
+    else if (d.learn) state.learnOpen = true;
+    else if (d.cancel) { state.learnOpen = false; state.learnDraft = ''; }
+    else if (d.say) state.sel = +d.say;
+    else if (d.delown) { state.added = state.added.filter(i => i !== +d.delown); if (state.sel === +d.delown) state.sel = 0; }
+    else if (d.example) state.learnDraft = LEARN_EXAMPLE;
+    else if (d.quiet) { q.open = !q.open; q.adding = false; }
+    else if (d.qdel) { const [k, i] = d.qdel.split(':'); q[k].splice(+i, 1); }
+    else if (d.adddates) q.adding = true;
+    else if (d.on) { turnOn(state.id); if (state.id === 'rebook') state.chat.rebook.step = 5; }
+    else if (d.next) state.id = TASKS[(TASKS.indexOf(t) + 1) % TASKS.length].id;
+    else if (d.act) chatAct(d.act);
+    else return;
+    draw();
+    if (d.learn || d.example) document.querySelector('.learn textarea').focus();
+    if (d.adddates) document.querySelector('.pop input').focus();
+  });
+  document.addEventListener('input', e => {
+    if (!e.target.dataset.find) return;
+    const f = e.target.value.trim().toLowerCase();
+    state.tasks[state.id].find = e.target.value;
+    document.querySelectorAll('.cand-row').forEach(r => { r.hidden = !!f && !r.dataset.name.includes(f); });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.quiet.open) { state.quiet.open = false; state.quiet.adding = false; render(); } });
+  document.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, kind = f.dataset.form, field = f.querySelector('input, textarea'), v = field.value.trim();
+    if (f.id === 'chatForm') {
+      if (!v) return;
+      field.value = '';
+      const id = state.id, c = state.chat[id];
+      if (id === 'rebook' && c.step === 0 && !state.tasks[id].on) chatAct('hand:0', v);
+      else { me(id, v); ai(id, id === 'rebook' && (c.step === 1 || c.step === 2) && !state.tasks[id].on ? CHAT.pickHint : CHAT.typed); }
+      draw();
+      return;
+    }
+    if (!v) { field.focus(); return; }
+    if (kind === 'skip') state.tasks[state.id].skip.push(v);
+    else if (kind === 'dates') { state.quiet.dates.push(v); state.quiet.adding = false; }
+    else if (kind === 'learn') {
+      state.learnOpen = false; state.learnDraft = ''; state.learning = true;
+      setTimeout(() => { state.learning = false; const n = [1, 2, 3].find(i => !state.added.includes(i)); if (n) { state.added.push(n); state.sel = n; } state.hlQuote = true; render(); }, 900);
+    }
+    render();
+    if (kind === 'skip') document.querySelector('.rule-add input').focus();
+  });
+
+  document.getElementById('av').innerHTML = icon('spark');
+  draw();
+})();
+</script>
+</body>
+</html>

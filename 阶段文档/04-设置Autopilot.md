@@ -2,114 +2,109 @@
 
 ## 1. 阶段目的
 
-让客户看到：开启一项任务只要和 agent 聊几句；按它推荐的来也行；开一项就立刻跑一项。
+让客户看到“开启只要聊几句”：点一张卡的 Turn on，回答两三个问题，这项任务立刻开始跑。开一项、活一项。
 
 ## 2. 进入与离开
 
-- 进入：Findings 点 `Set up Autopilot →`；跳步坞第 3 个点；`?step=2`（五项都未开启，聊天栏收起，Ask 按钮红点 1）。
-- 离开：五项全部开启后自动变成实时 Dashboard（见 05）。也可以不开完，直接点机会卡的 `Fill them`（见 06）。
+- 进入：Findings 点 `Set up Autopilot →`（带过渡动效：Findings 上移淡出 220ms，页头、五张卡依次上浮入场，卡片间隔 60ms，总长约 0.9 秒）；跳步坞第 3 个点；`?step=2`（后两种不播过渡）。
+- 离开：五项全开后自动变成 Dashboard（见第 5 节）；或点导航 / 跳步坞。
 
 ## 3. 屏幕内容
 
-首次出现左侧导航（Dashboard · Autopilot `1` · Memory）。顶栏状态 `Ready to set up`。
+落在 Dashboard 页，左侧导航出现（Dashboard · Autopilot · Memory）。顶栏状态 `Ready to set up`，开了第一项后是 `Autopilot on`。从上到下：
 
-Dashboard 从上到下：
+1. **页头**：`Let’s set up your Autopilot` · 副标题 `From today’s scan of your data`（设置期间固定不变）。
+2. 页头下面直接是任务卡，中间没有别的行（原来的标题行 `Every day, I can run these for you` + 副文案 + 进度环 `N of 5 on` 已于 2026-12-14 删除，页面上不再有整体进度显示；全开由页头变 `Dashboard` 和聊天里的一句话体现）。
+3. **五张任务卡**，等宽，聊天栏收起时 3 + 2（右下留空），聊天栏打开时 2 + 2 + 1（最后一张不通栏）。图标一律灰色线条、没有彩色底，运行后变绿：
+   - **未开启**：很浅的中性灰底（`--n-quiet` `#F6F6F7`）、无描边无阴影。图标 + 流程名；40px 的扫描数字；下面一行说明，右下 `Turn on`。没有状态胶囊，也没有 `Nothing is sent yet`。**只有“下一张要开的”（按顺序第一张没开过的）是白底、带描边和阴影、实心橙色按钮**；其余是白色描边按钮（悬停变橙字）。
+   - **已开启**：同一张卡原地变成实时卡（约 0.7 秒：顶边一条绿线从左扫到右后淡出，卡片泛一下浅绿，扫描数字上滑淡出，两个数字和动态依次浮入，“下一张”的焦点移到下一张未开的卡）。白底细描边，图标变绿，右上 `Running` 胶囊（绿点带呼吸）；两个 28px 数字各占卡片一半宽、中间一条细分隔线：左边进行中人数（Win back 是 `10` + `today · 73 waiting`），右边成果数（`0 booked` 等，为 0 时数字浅灰）；底部分隔线下是最新一条动态（时间 · 客户 · 做了什么；还没有动态时是 `Starts today`）。之后随模拟变化，和 Live 步 Dashboard 上的是同一张卡。
+4. **Since you turned on Autopilot**：开了第一项后出现在卡片**下方**。一条三段的数据条：`On your calendar`（已约上的金额和单数，下面是最新一单）‹ `In progress`（三项能约单的任务里进行中的人数，下面 `$N if they all book`）‹ `Up next`（召回排队人数 + 未来 7 天到期的 16 位）。只开了 New lead follow-up 时：`First booking lands here` ‹ `2 clients · Leads answered in under 2 min · it used to take 7 h 23 min` ‹ `Waiting for you · 4 more tasks to turn on`。
 
-1. 标题 `Let’s set up your Autopilot`，副标题 `From today’s scan of your data`。
-2. 设置清单块：块标题 + 一句引导 + `0 of 5 on` 和细进度条；五行，每行：图标块、任务名、扫描数字、`Not on yet` 胶囊、`Turn on` 按钮。
-3. 机会块 `I spotted an opening`：一张卡（标题、一句说明、15 个小方格、金额、`Fill them` / `Not this week` / `See how it works →`）。
-
-开启第一项后页面的变化：
-
-- 副标题变成 `Live · Mon 10:05 AM`（模拟时钟开始走）。
-- 清单标题变成 `Still to turn on`，旁边出现 `Turn on the rest with defaults` 和 `Hide`；已开启的行从清单里收起消失（约 0.4 秒）。
-- 新增 `Since you turned on Autopilot`（三个从 0 起的活数字 + `⏩ Speed up`）。
-- 新增 `What’s running`，落下这项任务的实时卡并马上开始变化。
-- 区块顺序：清单 → 活数字 → 机会卡 → What’s running。
-
-五项全开：清单变成一行 `Autopilot is on` / `All five run every day. Your first weekly report comes in a week.` / `5 of 5 on`，约 1.1 秒后收起，页面标题变成 `Dashboard`。
-
-点 Turn on 时同时出现两样东西：
-
-- **聊天栏**（右侧展开）：agent 先开口，下面是快捷回答按钮。
-- **设置面板**（居中弹层）：名字和目的 → 流程图 → Settings（全部设置，分段开关）→ Extra rules → 消息预览 → 灰字 Always on → 底部 `Not now` / `Turn on`。
+对话进行时：右侧聊天栏展开，中间弹出设置面板（流程图 + 该任务全部设置 + Extra rules + 一条消息预览），后面的页面变暗。
 
 ## 4. 文案原文
 
-清单：
+**未开启卡**：
 
-- Every day, I can run these for you / Turn one on and I’ll walk you through it. / 0 of 5 on
-- 五行的名字和数字同 Findings（Follow up with every new lead · 42 website leads never got a reply ……），每行 `Not on yet` · `Turn on`
-- 机会卡：15 grooming slots are still open this week / Thursday has only 2 booked — a normal Thursday is 9. I can call the 16 regulars who are due this week and your 83 lapsed clients. / 15 open slots, day by day / ~$2,055 / Fill them · Not this week · See how it works →
+| 流程名 | 数字 | 说明 |
+|---|---|---|
+| New lead follow-up | 42 | website leads nobody followed up |
+| Post-visit review | 0 | review requests since June |
+| Due-for-groom rebooking | 184 | clients your reminder can’t text |
+| Win back lapsed clients | 83 | haven’t booked in 60+ days |
+| Recurring schedule invite | 172 | regulars not on a recurring schedule |
 
-聊天栏初始一条：Pick a task and I’ll walk you through setting it up.
+**刚开启的卡**（走查所见）：New lead `10:06 AM · Becca S. · Called, no answer · left voicemail + text` · `2 in progress` · `0 booked`；Review `3 in progress` · `0 rated`；Rebooking `4 in progress` · `0 rebooked`；Win back `Starts today` · `10 today · 73 waiting` · `0 booked`；Recurring `6 in progress` · `0 joined`。
 
-New lead follow-up 的完整对话（2026-12-14 实际走查，全选推荐项）：
+**聊天**：
 
-| agent | 快捷回答 |
-|---|---|
-| Let’s set up **New lead follow-up**. I have a few quick questions so I do this your way — or I can go with what I’d recommend. | Walk me through it · Set with defaults · Not now |
-| When a new lead comes in, should I call first or text first? | Call first（Recommended）· Text first |
-| Got it — call first. When they’re ready to book, should I put them straight on the calendar, or check with your team first? | Book it（Recommended）· Check with my team |
-| OK — I’ll book them straight in. Who should I book new clients with? Taya and Gracie, your two newest groomers, still have open days. | Fill Taya and Gracie first（Recommended）· No preference |
-| Good — Taya and Gracie’s openings go first. Anything else I should know? | Don’t quote prices by text · That’s it（也可自由输入） |
-| Got it — I’ll remember that. For new leads I’ll: call within 5 minutes, text if there’s no answer · book them straight onto your calendar · offer Taya and Gracie’s openings first · never quote prices by text. Everything else is on my defaults — you can see them all in the panel. | Turn on · Change something · Not now |
-| **New lead follow-up is on.** First replies go out today. Want to do the next one? | Post-visit review · Turn on the rest with defaults · Later |
-| （点 Turn on the rest with defaults 后）Done — all five are on with my defaults. You can change any of them anytime in its Settings. I also spotted an opening this week: it’s on your dashboard. | 预设问题：What’s running right now? · Why these 15 slots? · Who will you never contact? |
+- 开场：Pick a task and I’ll walk you through setting it up.
+- 点 Turn on 后：Let’s set up {流程名}. I have a few quick questions so I do this your way — or I can go with what I’d recommend. → `Walk me through it` / `Set with defaults` / `Not now`
+- 每个问题两个选项，第一个带 `Recommended`。最后一问：Anything else I should know? → 示例规则 / `That’s it`
+- 小结后：`Turn on` / `Change something` / `Not now`
+- 开启后：{流程名} is on. {一句话}. Want to do the next one? → 下一项的名字 / `Later`
+- 全开（最后一项开启后）：{流程名} is on. {一句话}. That’s all five — Autopilot is on. Your first weekly report comes in a week. 之后只剩预设问题 `What’s running right now?` / `Who will you never contact?`
 
-New lead follow-up 的设置面板：
+各任务的问题（→ 后是推荐选项的确认语）：
 
-- Settings：First contact（Call / Text）· When they’re ready to book（Book it / Check with my team）· Book new clients with（Taya and Gracie first / No preference）· New-client offer（None / $25 off first Full Groom）· Follow up（Day 7 and Day 30 / Day 3 and Day 14）
-- Extra rules：None yet. Tell me in the chat, in your own words — like “Don’t quote prices by text”.
-- 预览：Call opening · example for Megan P. · Waffles (Sample) — “Hi Megan, this is the AI assistant at KLŌS Fine Pet Salon — thanks for reaching out about a groom for Waffles. Our earliest opening is Thursday at 10:30 AM with Taya. Want me to book it for you?”
-- 灰字：Always on: one contact per client every 7 days · 9 AM–7 PM only · every message has an opt-out · AI calls say they’re AI.
-- 底部：Nothing is sent until you turn it on. · Not now · Turn on
-
-其余四项的对话（2026-12-14 逐项走查，每问选第一项，Anything else 选第一个示例；开头和结尾的句式同上）：
-
-| 任务 | 问题 → 所选回答 | 小结 | 开启后 |
+| 任务 | 问题与选项 | 示例规则 | 开启后一句 |
 |---|---|---|---|
-| Post-visit review | When a client is happy, where should I send them to leave a review? → Google；And if someone gives a low score, who should hear about it? → Acer (office)；Anything else → Don’t ask after a nail trim | After every visit I’ll: ask for a rating · send happy clients to your Google page · hand low scores to Acer the same day · skip nail-trim visits. | Post-visit review is on. I’ll ask after today’s visits. |
-| Due-for-groom rebooking | When a dog is due, should I reach out on the due date, or a few days before? → On the due date；Which openings should I offer them? → Their usual groomer first；Anything else → Never offer Mondays | When a dog is due I’ll: text on the due date · offer their usual groomer first · never offer Mondays. | Due-for-groom rebooking is on. The first reminders go out today. |
-| Win back lapsed clients | Who counts as lapsed — 60 days without a booking, or 90? → 60 days（Got it — 60 days. That’s 83 clients.）；How many calls a day is OK? → 10 a day；Anything else → Don’t call before 10 AM | To win clients back I’ll: call clients who haven’t booked in 60 days · up to 10 calls a day · never call before 10 AM. | Win back lapsed clients is on. The first calls go out today. |
-| Recurring schedule invite | When should I invite a client to a standing schedule — after their 3rd visit, or their 2nd? → After the 3rd visit；And what should I offer them? → A standing 4-week slot；Anything else → Keep them with the same groomer | For your regulars I’ll: invite them after their 3rd visit · offer a standing 4-week slot with their groomer · always keep them with the same groomer. | Recurring schedule invite is on. The first invites go out this week. That’s all five — Autopilot is on. Your first weekly report comes in a week. |
+| New lead follow-up | When a new lead comes in, should I call first or text first?（`Call first` / `Text first`）→ Got it — call first. · When they’re ready to book, should I put them straight on the calendar, or check with your team first?（`Book it` / `Check with my team`）→ OK — I’ll book them straight in. · Who should I book new clients with? Taya and Gracie, your two newest groomers, still have open days.（`Fill Taya and Gracie first` / `No preference`）→ Good — Taya and Gracie’s openings go first. | Don’t quote prices by text | First replies go out today. |
+| Post-visit review | When a client is happy, where should I send them to leave a review?（`Google` / `Facebook`）· And if someone gives a low score, who should hear about it?（`Acer (office)` / `Me`） | Don’t ask after a nail trim | I’ll ask after today’s visits. |
+| Due-for-groom rebooking | When a dog is due, should I reach out on the due date, or a few days before?（`On the due date` / `3 days before`）· Which openings should I offer them?（`Their usual groomer first` / `Any open slot`） | Never offer Mondays | The first reminders go out today. |
+| Win back lapsed clients | Who counts as lapsed — 60 days without a booking, or 90?（`60 days` / `90 days`）→ Got it — 60 days. That’s 83 clients. · How many calls a day is OK?（`10 a day` / `20 a day`）→ OK — up to 10 calls a day. | Don’t call before 10 AM | The first calls go out today. |
+| Recurring schedule invite | When should I invite a client to a standing schedule — after their 3rd visit, or their 2nd?（`After the 3rd visit` / `After the 2nd visit`）· And what should I offer them?（`A standing 4-week slot` / `A standing 6-week slot`） | Keep them with the same groomer | The first invites go out this week. |
 
-每个小结后面都跟一句 Everything else is on my defaults — you can see them all in the panel. 其余四项的设置面板未逐项核对，内容在 `FLOWS[*].settings`。
+小结示例（New lead，细聊并加了规则）：Got it — I’ll remember that. For new leads I’ll: call within 5 minutes, text if there’s no answer · book them straight onto your calendar · offer Taya and Gracie’s openings first · never quote prices by text. Everything else is on my defaults — you can see them all in the panel.
+小结示例（Review，Set with defaults）：Here’s what I’ll do after every visit: ask for a rating · send happy clients to your Google page · hand low scores to Acer the same day. Everything else is on my defaults — you can see them all in the panel.
+
+**设置面板**（以 New lead 为例）：流程名和目的 → 流程图 → `Settings`：First contact（Call / Text）· When they’re ready to book（Book it / Check with my team）· Book new clients with（Taya and Gracie first / No preference）· New-client offer（None / $25 off first Full Groom）· Follow up（Day 7 and Day 30 / Day 3 and Day 14）→ `Extra rules`：None yet. Tell me in the chat, in your own words — like “Don’t quote prices by text”. → 消息预览 `Call opening · example for Megan P. · Waffles (Sample)`：“Hi Megan, this is the AI assistant at KLŌS Fine Pet Salon — thanks for reaching out about a groom for Waffles. Our earliest opening is Thursday at 10:30 AM with Taya. Want me to book it for you?” → 灰字 `Always on: one contact per client every 7 days · 9 AM–7 PM only · every message has an opt-out · AI calls say they’re AI.` → `Nothing is sent until you turn it on.` · `Not now` / `Turn on`。
+
+其他任务面板里的设置：Review — Send happy clients to · Low scores go to（Acer (office) / Kevin）· Ask（2 hours after the visit / Next morning）· Reminder；Rebooking — Reach out · Offer · Follow up；Win back — Lapsed after · Calls a day · No answer · Skip tags；Recurring — Invite after · Offer · Reminder。
 
 ## 5. 交互
 
 | 操作 | 结果 |
 |---|---|
-| 清单行 `Turn on` | 展开聊天栏 + 打开设置面板，开始对话；确认后才算开启 |
-| 聊天里的快捷回答 | 推进对话；面板对应设置同步切换并高亮 |
-| 面板上直接点设置 | 聊天里出现一句确认，对话跳过这一问（未逐项核对） |
-| 聊天里自由输入 | 作为这项任务的一条 Extra rule |
-| `Turn on the rest with defaults`（清单或聊天） | 剩下的全部开启，卡片依次落位 |
-| `Hide` | 清单收成一行 |
-| Esc / ✕ / 点面板外 | 关面板；对话中途离开，这一项保持 Not on yet |
+| 卡上的 `Turn on` | 聊天栏展开并开始对话，设置面板同时打开；这时任务还没开 |
+| `Walk me through it` | 逐个问题；每答一个，面板里对应设置同步高亮 |
+| `Set with defaults` | 跳过问题，直接给小结 |
+| 聊天或面板里的 `Turn on` | 真正开启：面板关闭，这张卡原地变实时卡，活数字出现 |
+| 聊天里下一项的名字 | 开始下一项的对话（同点那张卡的 `Turn on`） |
+| 面板里点设置项 | 与对话是同一份设置，双向同步 |
+| 点卡片其他位置 | 跳到 Autopilot 页该任务详情（开没开都可以） |
+| 五项全开 | 最后一张卡原地点亮，约 1.1 秒后（`SETUP_DONE_MS`）页头变 `Dashboard`，三个数字移到卡片上方，卡片上方出现 `What’s running`，底部出现一行灰字 `Your first weekly report comes in a week.`；聊天里是 `That’s all five — Autopilot is on. …`。卡片本身不动。跳步坞变 `3 · Live` |
+
+跳步坞：开了第一项后右侧出现 `⏩ Speed up`。
 
 ## 6. 数据与假设
 
-样例客户 Megan P. / Waffles（虚构）；Taya、Gracie 是 KLOS 最新入职的两位美容师（真实，2026-06 / 07 入职）；新客优惠 $25 off first Full Groom（真实）；Win back 的 60 天 = 83 位（真实；选 90 天是 57 位）；模拟时钟从 Mon 10:05 AM 起。开启后每项任务卡的初始人数：New lead 2、Review 3、Rebooking 4、Win back 每天 10 通 · `73 waiting`（卡上显示 `N left today · 73 waiting`）、Recurring 6。
+- 没有新数据：未开启卡用 `FLOWS[*].find.big / small`；开启后用实时模拟。
+- 样例客户 Megan P. / Waffles（虚构）；Taya、Gracie 是 KLOS 最新入职的两位美容师（真实）；新客优惠 $25 off first Full Groom（真实）；Win back 60 天 = 83 位（真实；选 90 天是 57 位）。
+- 模拟从周一 10:05 AM 起（页面不显示时钟）。初始人数：New lead 2、Review 3、Rebooking 4、Win back 每天 10 通 · 73 排队、Recurring 6。
+- 对话里每答一个问题，Memory 的 Taught by Kevin 会记一行（见 `08` 第 8 节）。
 
 ## 7. 对应代码位置
 
-- 清单：`renderSetupRow()` 4512、`renderSetup()` 4530–4559；开启逻辑 `turnOn()` 2853–2876（时长常量 1877–1879）
-- 对话：`startConvo()` 3074、`convoNext()` 3096、`convoSum()` 3119、`convoGo()` 3138、`sayOn()` 3150、`restOn()` 3161、`convoQuit()` 3167；文案 `TASK_CHAT` 2975、`CHAT_NOTE` 2979、各任务的 `settings[*].ask` 和 `chat`
-- 面板：`renderPanel()` 4099–4156、`setOpt()` 3040、`openPanel()` 3178
-- 聊天栏：`renderChat()` 4157–4213；CSS 设置清单 438–480、面板 1009、聊天 1035
+- 卡片 `renderDashCard()` 4323（未开启分支在前，`next` = `DAILY.find(x => !started(x))`；设置期间已开启的卡带隐藏的 `.ds-ghost`）；页面 `renderDashboard()` 4478（`guide` 时顺序 head → run → sum，没有 setup 这一段；刚开启的卡 `replay(card, 'ds-on')`；入场 `has('setupin')` → 页头和五张卡依次加 `.su-in`）。`renderSetup()`、`.su-head` / `.su-ring` / `.su-prog`、`SU_RING`、`state.barFrom`、`state.setupClosing`、`dsClose` 已删除
+- 开启 `turnOn()` 2569；全开后切到 Dashboard 的延时 `SETUP_DONE_MS` 1716（只有这一个常量，“全开”的判断是 `DAILY.every(started)`，不依赖任何 DOM）
+- 对话 `startConvo()` 2757、`convoNext()` 2773、`convoRule` 2794、`convoSum()` 2796、`convoGo()` 2814、`sayOn()` 2821、`convoQuit()` 2831；文案 `TASK_CHAT`、`CHAT_NOTE`、各任务 `FLOWS[*].settings[*].ask` 和 `chat`
+- 面板 `renderPanel()` 3619、`setOpt()` 2675、`openPanel()` 2803；聊天栏 `renderChat()` 3673
+- 过渡 `leaveFindings()` 2482、`openSetup(enter)` 2472
+- CSS：任务卡 `.ds-card` 503–541（点亮过渡 `dsWash` / `dsSweep` / `dsGhost` / `dsRise` 533–541）、`.su-in` 492、列数 `@container stage (max-width: 780px)` 1025；面板、聊天用 grep
 
 ## 8. 现状问题与优化线索
 
-- **节奏**：细聊一项要 6 次点击（Turn on → Walk me through → 3 个问题 → Anything else → Turn on），每条消息有打字延迟，约 20–30 秒；之后还要再走一遍空档机会的 5 个问题。
-- **同屏三样东西**：对话进行时，屏幕上是变暗的 Dashboard、居中的大面板（流程图 + 5 个设置 + 规则 + 预览 + 灰字）、右侧聊天栏。客户的视线该落在聊天还是面板不明确；面板里一半的设置对话并不会问到。
-- **清单与 Findings 重复**（见 03）：同样五行第三次出现的还有下面的 What’s running。
-- 开启第一项后，页面一下多出三块（活数字、What’s running、清单变形），机会卡被夹在中间，位置跳动。
-- 标题在五项全开前一直是 “Let’s set up your Autopilot”，而副标题已是 `Live · 时钟`，两者语义不一。
-- 活数字刚出现时是 `0 / $0 / 0`，在客户面前先展示三个零。
-- `Turn on the rest with defaults` 同时出现在清单标题旁和聊天快捷回答里，两个入口。
-- 800px 宽时聊天栏盖住主内容右侧和面板的一部分；宽屏（≥1180px）是挤开布局，已在 1360 宽确认。
-- 对话第三问提到 “Taya and Gracie, your two newest groomers, still have open days”，和第 1 周的下一个机会是同一件事，这里先出现一次。
-- 灰字 `Always on: …` 用了产品文档里不让出现的 always-on 一词（换数据前就有，未动）。
-- Rebooking 的问答讲“到期当天联系”，而清单行的数字是 87 位已过期的常客（见 03 的口径问题）。
-- Recurring 邀请的是 standing 4-week slot，但 Live 里 Brett S. 的结果写 every 5 weeks with Diver，Sarah 的录音也是 5-week schedule（客户自己的周期，可以解释，但数字不一致）。
+- **五项全开后和 Live 步几乎是同一屏**：同一组卡，只是三个数字从下移到上、多了 `What’s running` 标题和底部一行灰字。是否把跳步坞 2、3 合成一步，或让 Live 步落到别处，未定。（待用户决定）
+- **和 Findings 重复**：未开启的五张卡就是上一屏的五项和五个数字（见 `03`）。
+- **节奏**：细聊一项要 6 次点击（Turn on → Walk me through → 2–3 个问题 → Anything else → Turn on），每条消息有打字延迟，约 20–30 秒。
+- **同屏三样东西**：对话进行时，屏幕上是变暗的页面、居中的大面板、右侧聊天栏。视线该落在聊天还是面板不明确；面板里一半的设置对话不会问到。
+- **没有“一键开完”了**：`Turn on the rest with defaults` 已删（标题行和聊天两处），五项要逐张开。最少每张 2 次点击（卡上 `Turn on` → 面板底部 `Turn on`），全开 10 次；讲稿里其余四项现在是 8 次点击。（待用户决定是否需要更快的演示路径）
+- 开启过渡（绿线、泛绿、数字滑出）只核对了动画已挂上和结束状态，没有逐帧看。
+- 卡片上的时间戳（`10:06 AM · …`）、`Starts today`、`10 today` 依赖“现在是周一上午”，页面上没有任何地方说明现在几点（见 `00` 第 8 节）。
+- 灰字 `Always on: …` 用了界面用词表里不让出现的 always-on（一直如此，未动）。
+- Rebooking 的问答讲“到期当天联系”，卡上的数字是 87 位已过期的常客（见 `03`）。
+- Recurring 邀请的是 standing 4-week slot，但 Live 里 Brett S. 的结果是 `every 5 weeks with Diver`（客户自己的周期，可解释，但数字不一致）。
+- 对话第三问说 Taya and Gracie “still have open days”，同一天 Needs you 说 Erika 排满 3 周——两件事并存可以解释，但讲解人要心里有数。
+- 任务卡用的是 `setup卡片-视觉/` 的方案 2（已落地，见 `交接.md` I 段）；设置面板内容的探索在 `设置-场景化/`（未落地）。
+- 聊天栏打开时内容区变窄，卡片是 2 + 2 + 1（1280 和 1440 宽都是；按内容区宽度 780px 切换），1280 × 800 下第 5 张卡露出一半、活数字要滚动才看到；1024 及以下没核对。

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up 任务卡 · 3 种视觉效果</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ---------- tokens: copied from the main demo ---------- */
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0; --brand-200: #FFDF8F; --gold-500: #EFA51C;
+    --discover-500: #9C68FF;
+    --success-500: #07AB4C; --success-600: #0A7435; --success-50: #EDFDF5;
+    --danger-500: #F3413B;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-100: #F7F7F7; --n-200: #F2F3F5; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --elevated: 0 4px 22px -1px rgba(0, 0, 0, 0.08), 0 0 8px 0 rgba(0, 0, 0, 0.04);
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-mg); font-size: 14px; line-height: 20px; color: var(--n-800); -webkit-font-smoothing: antialiased; font-feature-settings: "lnum" 1, "pnum" 1; background: #EEEFF1; }
+  button { font: inherit; border: 0; background: none; cursor: pointer; color: inherit; }
+  .tnum { font-feature-settings: "lnum" 1, "tnum" 1; font-variant-numeric: tabular-nums; }
+
+  /* ---------- lab chrome (not part of the design) ---------- */
+  .lab { position: sticky; top: 0; z-index: 20; background: #1D2124; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; font-size: 12.5px; }
+  .lab-seg { display: inline-flex; background: #33373B; border-radius: 8px; padding: 3px; gap: 2px; }
+  .lab-seg button { height: 28px; padding: 0 12px; border-radius: 6px; color: #C8CBD2; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .lab-seg button.act { background: #fff; color: #1D2124; }
+  .lab-lbl { color: #888C95; font-weight: 600; margin-right: -8px; }
+  .lab-btn { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid #56575B; color: #fff; font-weight: 700; font-size: 12.5px; }
+  .lab-btn:hover { background: #33373B; }
+  .lab-sp { flex: 1; }
+  .claim { max-width: 1540px; margin: 0 auto; padding: 14px 24px 0; font-size: 13.5px; line-height: 21px; color: var(--n-700); }
+  .claim b { color: var(--n-900); }
+  .shell { max-width: 1540px; margin: 0 auto; padding: 14px 24px 40px; display: flex; gap: 0; align-items: stretch; justify-content: center; }
+  .stage { container-type: inline-size; width: 100%; max-width: 1168px; background: var(--n-0); border-radius: 14px 14px 14px 14px; padding: 24px; min-height: 560px; box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: max-width 320ms var(--ease); }
+  .shell.chat .stage { border-radius: 14px 0 0 14px; }
+  .shell.w770 .stage { max-width: 818px; }
+  .shell.w610 .stage { max-width: 658px; }
+  .chat-ph { display: none; width: 380px; flex: 0 0 380px; border-left: 1px solid var(--n-300); background: var(--n-warm); border-radius: 0 14px 14px 0; align-items: center; justify-content: center; color: var(--n-600); font-size: 12.5px; font-weight: 600; text-align: center; }
+  .shell.chat .chat-ph { display: flex; }
+
+  /* ---------- shared pieces from the main demo ---------- */
+  .page-head { margin-bottom: 16px; }
+  .h-page { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.44px; color: var(--n-900); }
+  .panel-sub { margin: 2px 0 0; font-size: 13.5px; color: var(--n-700); }
+  .panel-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -0.32px; color: var(--n-900); }
+  .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .su-check { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 22px; background: var(--success-500); color: var(--n-0); display: flex; align-items: center; justify-content: center; }
+  .su-check svg { width: 13px; height: 13px; }
+  .su-sub { margin: 2px 0 0; min-height: 20px; font-size: 13.5px; line-height: 20px; color: var(--n-700); }
+  .link { font-size: 12.5px; font-weight: 700; color: var(--n-800); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+  .link:hover { color: var(--brand-500); }
+  .btn { height: 36px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 700; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; white-space: nowrap; }
+  .btn-primary { background: var(--brand-500); color: var(--n-0); }
+  .btn-primary:hover { background: var(--brand-600); }
+  .btn-secondary { background: var(--n-0); color: var(--n-800); border: 1px solid var(--n-300); }
+  .btn-secondary:hover { border-color: var(--brand-500); color: var(--brand-600); }
+  .btn-tonal { background: var(--brand-50); color: var(--brand-600); border: 1px solid color-mix(in srgb, var(--brand-500) 32%, white); }
+  .btn-tonal:hover { background: color-mix(in srgb, var(--brand-500) 16%, white); }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.neutral { background: var(--n-200); color: var(--n-700); }
+  .tag.success { background: var(--success-50); color: var(--success-600); }
+  .tag.st { border-radius: 999px; padding: 0 9px 0 8px; gap: 6px; }
+  .tag.st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--n-400); }
+  .tag.st.success::before { background: var(--success-500); }
+  .tag.st.off::before { background: none; box-shadow: inset 0 0 0 1.5px var(--n-400); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; margin-top: 5px; background: var(--n-400); }
+  .dot.red { background: var(--danger-500); }
+  .dot.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--n-400); }
+  .live { display: flex; align-items: flex-start; gap: 7px; min-width: 0; font-size: 12.5px; line-height: 17px; color: var(--n-700); }
+  .live > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live b { font-weight: 600; color: var(--n-900); }
+  .fd-ico { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tone) 13%, white); color: var(--tone); }
+  .fd-ico.orange { --tone: var(--brand-500); }
+  .fd-ico.gold { --tone: var(--gold-500); background: color-mix(in srgb, var(--brand-200) 42%, white); }
+  .fd-ico.green { --tone: var(--success-500); }
+  .fd-ico.purple { --tone: var(--discover-500); }
+  .fd-ico.slate { --tone: var(--n-700); background: var(--n-200); }
+  /* live pulse on the Running pill, used by the three new directions */
+  .pulse.tag.st.success::before { animation: pulse 2.2s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-500) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 5px transparent; } }
+
+  /* =====================================================================
+     现状 (v0) — a copy of the main demo
+     ===================================================================== */
+  .su-head { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; border: 1px solid var(--n-300); border-radius: 12px; margin-bottom: 12px; }
+  .su-prog { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .su-prog-n { font-size: 12.5px; line-height: 16px; font-weight: 700; color: var(--n-700); }
+  .su-prog.full .su-prog-n { color: var(--success-600); }
+  .su-bar { width: 160px; height: 5px; border-radius: 999px; background: var(--n-200); overflow: hidden; }
+  .su-bar i { display: block; height: 100%; border-radius: 999px; background: var(--success-500); animation: suBar 520ms var(--ease) backwards; }
+  @keyframes suBar { from { width: var(--from); } }
+  .ds-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 820px) { .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ds-card { min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: flex; flex-direction: column; gap: 9px; cursor: pointer; text-align: left; transition: border-color 160ms ease-out, box-shadow 160ms ease-out; }
+  .ds-card:hover { border-color: color-mix(in srgb, var(--brand-500) 45%, white); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.14); }
+  .ds-card.off { background: var(--n-warm); }
+  .ds-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ds-top .fd-ico { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px; }
+  .ds-top .fd-ico svg { width: 16px; height: 16px; }
+  .ds-name { flex: 1; min-width: 0; font-size: 13.5px; line-height: 18px; font-weight: 700; color: var(--n-900); }
+  .ds-now.find { min-height: 34px; align-items: center; }
+  .ds-find { white-space: normal !important; font-size: 12.5px; line-height: 17px; color: var(--n-700); display: flex; align-items: center; gap: 9px; }
+  .ds-find b { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); }
+  .ds-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; font-size: 12.5px; color: var(--n-600); white-space: nowrap; }
+  .ds-foot b { font-size: 15px; font-weight: 700; color: var(--n-900); margin-right: 3px; }
+  .ds-card.just { animation: dsOn 1400ms ease-out backwards; animation-delay: var(--d, 0ms); }
+  @keyframes dsOn { 0% { transform: scale(0.97); background: var(--success-50); border-color: var(--success-500); } 25% { transform: none; } 60% { background: var(--success-50); border-color: var(--success-500); } }
+
+  /* =====================================================================
+     方案 1 — Switchboard: five switches in one panel
+     ===================================================================== */
+  .sw { border: 1px solid var(--n-300); border-radius: 14px; background: var(--n-0); overflow: hidden; }
+  .sw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 15px 18px; border-bottom: 1px solid var(--n-300); }
+  .sw-prog { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--n-700); white-space: nowrap; }
+  .sw-prog.full { color: var(--success-600); }
+  .segs { display: flex; gap: 4px; }
+  .segs i { width: 26px; height: 5px; border-radius: 99px; background: var(--n-200); transition: background-color 300ms ease-out; }
+  .segs i.on { background: var(--success-500); }
+  .segs i.just { animation: segOn 520ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 160ms); }
+  @keyframes segOn { 0% { background: var(--n-200); transform: scaleX(0.4); } 60% { transform: scaleX(1.12); } }
+  .row { position: relative; display: grid; grid-template-columns: 36px 232px minmax(0, 1fr) auto 104px; align-items: center; column-gap: 14px; padding: 11px 18px; min-height: 62px; border-top: 1px solid var(--n-200); cursor: pointer; transition: background-color 160ms ease-out; }
+  .row:first-of-type { border-top: 0; }
+  .row:hover { background: var(--n-warm); }
+  .row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--success-500); transform: scaleY(0); transform-origin: top; }
+  .row.on::before { transform: none; }
+  .row .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--n-200); color: var(--n-600); transition: background-color 300ms, color 300ms; }
+  .row .ico svg { width: 17px; height: 17px; }
+  .row.on .ico { background: var(--success-50); color: var(--success-600); }
+  .row .name { font-size: 14px; line-height: 19px; font-weight: 700; color: var(--n-900); min-width: 0; }
+  .row .mid { position: relative; min-width: 0; }
+  .scan { display: flex; align-items: baseline; gap: 9px; font-size: 13px; line-height: 18px; color: var(--n-700); min-width: 0; }
+  .scan b { font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); min-width: 44px; }
+  .row .stats { display: flex; gap: 6px; font-size: 12.5px; color: var(--n-600); white-space: nowrap; }
+  .row .stats span:first-child { min-width: 168px; }
+  .row .stats span:last-child { min-width: 86px; }
+  .row .stats b { font-size: 15px; font-weight: 700; color: var(--n-900); margin-right: 4px; }
+  .row .stats b.zero { color: var(--n-400); }
+  .row .act { justify-self: end; display: flex; }
+  .row .act .btn { min-width: 84px; }
+  @container (max-width: 820px) {
+    .row { grid-template-columns: 36px minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 16px; }
+    .row .ico { grid-row: 1 / span 2; align-self: start; }
+    .row .name { grid-column: 2; grid-row: 1; }
+    .row .act { grid-column: 3; grid-row: 1; }
+    .row .mid { grid-column: 2; grid-row: 2; }
+    .row .stats { grid-column: 3; grid-row: 2; justify-content: flex-end; gap: 12px; }
+    .row .stats span:first-child, .row .stats span:last-child { min-width: 0; }
+    .row.off .mid { grid-column: 2 / span 2; }
+    .scan b { min-width: 0; }
+  }
+  /* lighting up: the rail drops, the row flashes green, the finding leaves and the live line arrives */
+  .row.just::before { animation: railIn 420ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
+  @keyframes railIn { from { transform: scaleY(0); } }
+  .row.just { animation: rowWash 760ms ease-out backwards; animation-delay: var(--d, 0ms); }
+  @keyframes rowWash { 0%, 35% { background: var(--success-50); } }
+  .ghost { position: absolute; inset: 0 auto auto 0; pointer-events: none; opacity: 0; }
+  .just .ghost { animation: ghostOut 240ms ease-in backwards; animation-delay: var(--d, 0ms); }
+  @keyframes ghostOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
+  .row.just .live, .row.just .stats { animation: riseIn 380ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 180ms); }
+  .row.just .stats { animation-delay: calc(var(--d, 0ms) + 260ms); }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } }
+  .just .tag.st { animation: pillPop 420ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 200ms); }
+  @keyframes pillPop { from { opacity: 0; transform: scale(0.7); } }
+
+  /* =====================================================================
+     方案 2 — Number-led cards, progress tile fills the sixth cell
+     ===================================================================== */
+  /* five cards of one width: 3 + 2 (2 + 2 + 1 when the chat is open) */
+  .ng { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 820px) { .ng { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .n-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tile-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--n-700); white-space: nowrap; }
+  .tile-prog b { font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); margin-right: 5px; }
+  .tile-prog.full b { color: var(--success-600); }
+  .ring { width: 36px; height: 36px; flex: 0 0 36px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 5; }
+  .ring .bg { stroke: var(--n-200); }
+  .ring .fg { stroke: var(--success-500); stroke-linecap: round; stroke-dasharray: 100.5; animation: ringGo 620ms var(--ease) backwards; }
+  @keyframes ringGo { from { stroke-dashoffset: var(--from); } }
+  .nc { position: relative; overflow: hidden; min-width: 0; min-height: 164px; padding: 15px 16px 14px; border-radius: 14px; border: 1px solid var(--n-300); background: var(--n-warm); display: flex; flex-direction: column; cursor: pointer; transition: border-color 160ms ease-out, box-shadow 160ms ease-out; }
+  .nc:hover { border-color: var(--n-400); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.14); }
+  .nc.next, .nc.on { background: var(--n-0); }
+  .nc.next { border-color: var(--n-400); box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.2); }
+  .nc-top { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 22px; color: var(--n-600); }
+  .nc-top svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  .nc.on .nc-top svg { color: var(--success-600); }
+  .nc-name { flex: 1; min-width: 0; font-size: 13.5px; line-height: 18px; font-weight: 700; color: var(--n-900); }
+  .nc-body { position: relative; margin-top: 12px; flex: 1; display: flex; flex-direction: column; }
+  .nc-hero { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -1.4px; color: var(--n-900); }
+  .nc-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .nc-desc { font-size: 13px; line-height: 18px; color: var(--n-700); padding-bottom: 6px; }
+  /* the two live numbers split the card in half, a hairline between them, so the row has no empty right side */
+  .nc-stats { display: grid; grid-template-columns: 1fr 1fr; }
+  .nc-stats div + div { padding-left: 16px; border-left: 1px solid var(--n-200); }
+  .nc-stats div { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; line-height: 17px; color: var(--n-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nc-stats b { font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.8px; color: var(--n-900); }
+  .nc-stats b.zero { color: var(--n-400); }
+  .nc .live { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--n-200); }
+  .nc .nc-stats { margin-bottom: 12px; }
+  .nc.just { animation: ncWash 700ms ease-out backwards; animation-delay: var(--d, 0ms); }
+  @keyframes ncWash { 0% { background: var(--n-warm); } 30%, 50% { background: var(--success-50); border-color: color-mix(in srgb, var(--success-500) 55%, white); } }
+  .nc.just::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--success-500); transform-origin: left; animation: sweep 760ms var(--ease) both; animation-delay: var(--d, 0ms); }
+  @keyframes sweep { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+  .nc .ghost { inset: 0; }
+  .nc.just .nc-stats, .nc.just .live { animation: riseIn 420ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 170ms); }
+  .nc.just .live { animation-delay: calc(var(--d, 0ms) + 260ms); }
+
+  /* =====================================================================
+     方案 3 — Five lamps on one line
+     ===================================================================== */
+  .l-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+  .l-prog { font-size: 12.5px; font-weight: 700; color: var(--n-700); white-space: nowrap; }
+  .l-prog b { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); margin-right: 4px; }
+  .l-prog.full, .l-prog.full b { color: var(--success-600); }
+  .lamps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .lamps::before { content: ''; position: absolute; left: 10%; right: 10%; top: 21px; height: 2px; background: var(--n-300); border-radius: 2px; }
+  .lamps.full::before { background: color-mix(in srgb, var(--success-500) 45%, white); }
+  .lamp { --ox: 50%; --oy: 0%; display: flex; flex-direction: column; align-items: center; min-width: 0; cursor: pointer; }
+  .bulb { position: relative; z-index: 1; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; display: grid; place-items: center; background: var(--n-0); border: 1.5px solid var(--n-300); color: var(--n-600); transition: border-color 160ms; }
+  .bulb svg { width: 19px; height: 19px; }
+  .lamp.on .bulb { background: var(--success-50); border-color: color-mix(in srgb, var(--success-500) 50%, white); color: var(--success-600); }
+  .lamp.on .bulb::after { content: ''; position: absolute; right: -1px; top: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--success-500); border: 2px solid var(--n-0); }
+  .l-body { position: relative; overflow: hidden; margin-top: 10px; width: 100%; flex: 1; min-height: 212px; border-radius: 14px; padding: 14px 13px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; border: 1px dashed var(--n-400); background: transparent; transition: border-color 160ms, box-shadow 160ms; }
+  .lamp.off:hover .l-body { border-color: var(--brand-500); }
+  .lamp.on .l-body { border: 1px solid var(--n-300); background: var(--n-0); box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.18); }
+  .l-headline { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .l-name { font-size: 13.5px; line-height: 18px; font-weight: 700; color: var(--n-900); min-height: 36px; display: flex; align-items: center; }
+  .lamp.off .l-name { color: var(--n-800); }
+  .l-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
+  .l-num { margin-top: 4px; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -1px; color: var(--n-900); }
+  .l-desc { font-size: 12.5px; line-height: 17px; color: var(--n-700); min-height: 34px; }
+  .l-side { margin-top: auto; padding-top: 10px; width: 100%; display: flex; flex-direction: column; }
+  .l-side .btn { width: 100%; }
+  .lamp .live { margin-top: 10px; text-align: left; width: 100%; }
+  .lamp .live > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .l-stats { display: flex; flex-direction: column; gap: 2px; padding-top: 9px; border-top: 1px solid var(--n-200); font-size: 12.5px; color: var(--n-600); text-align: left; }
+  .l-stats span { display: flex; align-items: baseline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .l-stats b { font-size: 15px; font-weight: 700; color: var(--n-900); margin-right: 5px; min-width: 14px; }
+  .l-stats b.zero { color: var(--n-400); }
+  @container (max-width: 820px) {
+    .lamps { grid-template-columns: 1fr; gap: 10px; }
+    .lamps::before { left: 21px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto; }
+    .lamp { --ox: 0%; --oy: 50%; flex-direction: row; align-items: center; gap: 12px; }
+    .l-body { margin-top: 0; min-height: 68px; padding: 11px 14px; flex-direction: row; align-items: center; text-align: left; gap: 14px; }
+    .l-main { align-items: flex-start; flex: 1; }
+    .l-headline { flex-direction: row; gap: 9px; }
+    .l-name { min-height: 0; }
+    .l-scan { display: flex; align-items: baseline; gap: 8px; }
+    .l-num { margin-top: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.4px; }
+    .l-desc { min-height: 0; }
+    .lamp .live { margin-top: 4px; }
+    .lamp .live > span { -webkit-line-clamp: 1; }
+    .l-side { margin: 0; padding: 0; width: auto; flex: 0 0 auto; }
+    .l-side .btn { width: auto; min-width: 84px; }
+    .l-stats { border-top: 0; padding-top: 0; align-items: flex-end; }
+  }
+  /* lighting up: the bulb pops and rings, light spreads from it into the card */
+  .lamp.just .bulb { animation: bulbPop 520ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
+  @keyframes bulbPop { 0% { transform: scale(0.82); background: var(--n-0); border-color: var(--n-300); color: var(--n-600); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-500) 50%, transparent); } 55% { transform: scale(1.12); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  .lamp.just .bulb::after { animation: pillPop 300ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 300ms); }
+  .lamp.just .l-body { animation: bodyLit 720ms ease-out backwards; animation-delay: var(--d, 0ms); }
+  @keyframes bodyLit { 0% { background: transparent; border-color: var(--n-400); box-shadow: none; } 40% { border-color: color-mix(in srgb, var(--success-500) 55%, white); } }
+  .lamp.just .l-body::before { content: ''; position: absolute; inset: 0; background: var(--success-50); clip-path: circle(0% at var(--ox) var(--oy)); animation: spread 720ms var(--ease) both; animation-delay: var(--d, 0ms); pointer-events: none; }
+  @keyframes spread { 0% { clip-path: circle(0% at var(--ox) var(--oy)); opacity: 1; } 65% { clip-path: circle(150% at var(--ox) var(--oy)); opacity: 1; } 100% { clip-path: circle(150% at var(--ox) var(--oy)); opacity: 0; } }
+  .lamp .ghost { inset: 0; display: flex; flex-direction: column; align-items: inherit; }
+  .lamp.just .live, .lamp.just .l-stats { position: relative; animation: riseIn 420ms var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 220ms); }
+  .lamp.just .l-stats { animation-delay: calc(var(--d, 0ms) + 300ms); }
+
+  @media (prefers-reduced-motion: reduce) { .just, .just *, .just::before, .just::after, .su-bar i, .ring .fg { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="lab">
+  <span class="lab-lbl">方案</span>
+  <div class="lab-seg" id="vSeg">
+    <button data-v="0">现状</button>
+    <button data-v="1">1 · 开关排</button>
+    <button data-v="2">2 · 数字当主角</button>
+    <button data-v="3">3 · 一线五灯</button>
+  </div>
+  <span class="lab-lbl">内容区宽度</span>
+  <div class="lab-seg" id="wSeg">
+    <button data-w="">聊天栏关 · 1120</button>
+    <button data-w="w770">聊天栏开 · 770（1440 屏）</button>
+    <button data-w="w610">聊天栏开 · 610（1280 屏）</button>
+  </div>
+  <span class="lab-sp"></span>
+  <button class="lab-btn" id="mixBtn">Mixed (2 on)</button>
+  <button class="lab-btn" id="allBtn">Turn on all</button>
+  <button class="lab-btn" id="resetBtn">Reset</button>
+</div>
+
+<p class="claim" id="claim"></p>
+
+<div class="shell" id="shell">
+  <main class="stage" id="stage"></main>
+  <aside class="chat-ph">Chat<br>380px</aside>
+</div>
+
+<script>
+  /* ---------- data: the main demo's own sample data (KLOS, Monday morning of week 1) ---------- */
+  const TASKS = [
+    { id: 'lead', name: 'New lead follow-up', icon: 'lead', tone: 'orange', big: '42', small: 'website leads never got a reply',
+      dot: 'grey', time: '10:20 AM', owner: 'Omar H.', what: 'Called, no answer · left voicemail + text', prog: [2, 'in progress'], res: 0, unit: 'booked' },
+    { id: 'review', name: 'Post-visit review', icon: 'star', tone: 'gold', big: '~55', small: 'visits a week to ask',
+      dot: 'grey', time: '10:30 AM', owner: 'Lena Q.', what: 'Texted · asked for a rating', prog: [3, 'in progress'], res: 0, unit: 'rated' },
+    { id: 'rebook', name: 'Due-for-groom rebooking', icon: 'rebook', tone: 'green', big: '87', small: 'regulars overdue, nothing booked',
+      dot: 'grey', time: '10:26 AM', owner: 'Vera N.', what: 'Texted 2 openings on the due date', prog: [4, 'in progress'], res: 0, unit: 'rebooked' },
+    { id: 'winback', name: 'Win back lapsed clients', icon: 'winback', tone: 'purple', big: '83', small: 'haven’t booked in 60+ days',
+      dot: 'red', time: '10:25 AM', owner: 'Earl W.', what: 'Called · answered · asked not to be called again', prog: [5, 'left today · 73 waiting'], res: 1, unit: 'booked' },
+    { id: 'recurring', name: 'Recurring schedule invite', icon: 'repeat', tone: 'slate', big: '172', small: 'regulars not on a recurring schedule',
+      idle: 'Starts today', prog: [6, 'in progress'], res: 0, unit: 'joined' }
+  ];
+  const ICONS = {
+    star: '<path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4-4.7-4.5 6.45-.9z"/>',
+    lead: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    rebook: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M15.2 14.2a3.4 3.4 0 1 0 .5 2.6"/><path d="M15.6 12.4v2.2h-2.2"/>',
+    winback: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+  };
+  const icon = (n, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+  const CLAIMS = {
+    0: '<b>现状（对照）</b>：主 demo 现在的卡片，3 + 2 网格。问题见 说明.md。',
+    1: '<b>方案 1 · 开关排</b>：这是五个开关，不是五张卡片。一列扫下去，右侧一排橙色 Turn on 一个个换成绿色 Running，进度不用另外读。窄宽度下每行折成两行，排法不变。',
+    2: '<b>方案 2 · 数字当主角</b>：扫描数字放大成卡片的主角，标题和进度是卡片上方的一行，不单独成卡；五张卡等宽，3 + 2（窄时 2 + 2 + 1）；一次只有“下一张”是实心橙按钮。',
+    3: '<b>方案 3 · 一线五灯</b>：五个任务串在一条线上，没开是虚线空位，开了被点亮成实卡；图标圆就是进度灯。窄宽度下横线转成竖线。'
+  };
+
+  /* ---------- state ---------- */
+  const qs = new URLSearchParams(location.search);
+  const state = { v: qs.get('v') || '0', w: qs.get('w') || '', on: new Set((qs.get('on') || '').split(',').filter(Boolean)) };
+  let just = [];       // ids turned on by the last action: they play the lighting-up transition
+  let from = 0;        // how many were on before the last action (for the progress animation)
+  const n = () => state.on.size;
+  const isOn = t => state.on.has(t.id);
+  const jcls = t => just.includes(t.id) ? ' just' : '';
+  const jd = t => just.includes(t.id) ? ` style="--d:${just.indexOf(t.id) * 110}ms"` : '';
+
+  /* ---------- shared bits ---------- */
+  const title = () => n() === 5 ? `<span class="su-check">${icon('check', 3)}</span><h2 class="panel-title">Autopilot is on</h2>` : '<h2 class="panel-title">Every day, I can run these for you</h2>';
+  const sub = () => n() === 5 ? 'All five run every day. Your first weekly report comes in a week.'
+    : n() === 0 ? 'Turn one on and I’ll walk you through it.'
+    : state.v === '0' ? '<button class="link" data-all type="button">Turn on the rest with defaults</button>' : '';
+  const live = t => t.idle ? `<div class="live"><i class="dot none"></i><span>${t.idle}</span></div>`
+    : `<div class="live"><i class="dot ${t.dot}"></i><span class="tnum">${t.time} · <b>${t.owner}</b> · ${t.what}</span></div>`;
+  const num = v => `<b class="${v === 0 ? 'zero' : ''}">${v}</b>`;
+  const pageHead = '<div class="page-head"><h1 class="h-page">Let’s set up your Autopilot</h1><p class="panel-sub">From today’s scan of your data</p></div>';
+
+  /* ---------- 现状 ---------- */
+  function v0() {
+    const card = t => isOn(t) ? `
+      <div class="ds-card${jcls(t)}"${jd(t)}>
+        <div class="ds-top"><span class="fd-ico ${t.tone}">${icon(t.icon)}</span><span class="ds-name">${t.name}</span><span class="tag st success">Running</span></div>
+        ${live(t)}
+        <div class="ds-foot tnum"><span><b>${t.prog[0]}</b>${t.prog[1]}</span><span><b>${t.res}</b>${t.unit}</span></div>
+      </div>` : `
+      <div class="ds-card off">
+        <div class="ds-top"><span class="fd-ico ${t.tone}">${icon(t.icon)}</span><span class="ds-name">${t.name}</span><span class="tag st neutral off">Not on</span></div>
+        <div class="live ds-now find"><span class="ds-find tnum"><b>${t.big}</b>${t.small}</span></div>
+        <div class="ds-foot tnum"><span>Nothing is sent yet</span><button class="btn btn-tonal btn-sm" data-on="${t.id}" type="button">Turn on</button></div>
+      </div>`;
+    return `${pageHead}
+      <div class="su-head">
+        <div><div class="title-row">${title()}</div><p class="su-sub">${sub()}</p></div>
+        <div class="su-prog ${n() === 5 ? 'full' : ''}"><span class="su-prog-n tnum">${n()} of 5 on</span><span class="su-bar"><i style="width:${n() * 20}%;--from:${from * 20}%"></i></span></div>
+      </div>
+      <div class="ds-grid">${TASKS.map(card).join('')}</div>`;
+  }
+
+  /* ---------- 方案 1 ---------- */
+  function v1() {
+    const scan = t => `<span class="scan tnum"><b>${t.big}</b>${t.small}</span>`;
+    const row = t => isOn(t) ? `
+      <div class="row on${jcls(t)}"${jd(t)}>
+        <span class="ico">${icon(t.icon)}</span>
+        <span class="name">${t.name}</span>
+        <div class="mid"><span class="ghost">${scan(t)}</span>${live(t)}</div>
+        <div class="stats tnum"><span>${num(t.prog[0])}${t.prog[1]}</span><span>${num(t.res)}${t.unit}</span></div>
+        <div class="act"><span class="tag st success pulse">Running</span></div>
+      </div>` : `
+      <div class="row off">
+        <span class="ico">${icon(t.icon)}</span>
+        <span class="name">${t.name}</span>
+        <div class="mid">${scan(t)}</div>
+        <div class="stats"></div>
+        <div class="act"><button class="btn btn-primary btn-sm" data-on="${t.id}" type="button">Turn on</button></div>
+      </div>`;
+    return `${pageHead}
+      <div class="sw">
+        <div class="sw-head">
+          <div><div class="title-row">${title()}</div><p class="su-sub">${sub()}</p></div>
+          <div class="sw-prog tnum ${n() === 5 ? 'full' : ''}">${n()} of 5 on<span class="segs">${TASKS.map(t => `<i class="${isOn(t) ? 'on' : ''}${jcls(t)}"${jd(t)}></i>`).join('')}</span></div>
+        </div>
+        ${TASKS.map(row).join('')}
+      </div>`;
+  }
+
+  /* ---------- 方案 2 ---------- */
+  function v2() {
+    const next = TASKS.find(t => !isOn(t));
+    const off = t => `<div class="nc-hero tnum">${t.big}</div><div class="nc-foot"><span class="nc-desc">${t.small}</span>`;
+    const card = t => isOn(t) ? `
+      <div class="nc on${jcls(t)}"${jd(t)}>
+        <div class="nc-top">${icon(t.icon)}<span class="nc-name">${t.name}</span><span class="tag st success pulse">Running</span></div>
+        <div class="nc-body">
+          <div class="ghost">${off(t)}</div></div>
+          <div class="nc-stats tnum"><div>${num(t.prog[0])}${t.prog[1]}</div><div>${num(t.res)}${t.unit}</div></div>
+          ${live(t)}
+        </div>
+      </div>` : `
+      <div class="nc off${t === next ? ' next' : ''}">
+        <div class="nc-top">${icon(t.icon)}<span class="nc-name">${t.name}</span></div>
+        <div class="nc-body">
+          ${off(t)}<button class="btn ${t === next ? 'btn-primary' : 'btn-secondary'}" data-on="${t.id}" type="button">Turn on</button></div>
+        </div>
+      </div>`;
+    return `${pageHead}
+      <div class="n-head">
+        <div><div class="title-row">${title()}</div><p class="su-sub">${sub()}</p></div>
+          <div class="tile-prog tnum ${n() === 5 ? 'full' : ''}">
+            <svg class="ring" viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="16"/><circle class="fg" cx="22" cy="22" r="16" style="stroke-dashoffset:${100.5 * (1 - n() / 5)};--from:${100.5 * (1 - from / 5)}"/></svg>
+            <span><b>${n()}</b>of 5 on</span>
+          </div>
+      </div>
+      <div class="ng">
+        ${TASKS.map(card).join('')}
+      </div>`;
+  }
+
+  /* ---------- 方案 3 ---------- */
+  function v3() {
+    const scan = t => `<div class="l-scan"><div class="l-num tnum">${t.big}</div><div class="l-desc">${t.small}</div></div>`;
+    const lamp = t => isOn(t) ? `
+      <div class="lamp on${jcls(t)}"${jd(t)}>
+        <span class="bulb">${icon(t.icon)}</span>
+        <div class="l-body">
+          <div class="l-main">
+            <div class="l-headline"><span class="l-name">${t.name}</span><span class="tag st success pulse">Running</span></div>
+            ${live(t)}
+          </div>
+          <div class="l-side"><div class="l-stats tnum"><span>${num(t.prog[0])}${t.prog[1]}</span><span>${num(t.res)}${t.unit}</span></div></div>
+        </div>
+      </div>` : `
+      <div class="lamp off">
+        <span class="bulb">${icon(t.icon)}</span>
+        <div class="l-body">
+          <div class="l-main"><div class="l-headline"><span class="l-name">${t.name}</span></div>${scan(t)}</div>
+          <div class="l-side"><button class="btn btn-tonal btn-sm" data-on="${t.id}" type="button">Turn on</button></div>
+        </div>
+      </div>`;
+    return `${pageHead}
+      <div class="l-head">
+        <div><div class="title-row">${title()}</div><p class="su-sub">${sub()}</p></div>
+        <span class="l-prog tnum ${n() === 5 ? 'full' : ''}"><b>${n()}</b>of 5 on</span>
+      </div>
+      <div class="lamps ${n() === 5 ? 'full' : ''}">${TASKS.map(lamp).join('')}</div>`;
+  }
+
+  /* ---------- render + controls ---------- */
+  const VIEWS = { 0: v0, 1: v1, 2: v2, 3: v3 };
+  const $ = id => document.getElementById(id);
+  function render() {
+    $('stage').className = 'stage v' + state.v;
+    $('stage').innerHTML = VIEWS[state.v]();
+    $('claim').innerHTML = CLAIMS[state.v];
+    $('shell').className = 'shell ' + (state.w ? 'chat ' + state.w : '');
+    document.querySelectorAll('#vSeg button').forEach(b => b.classList.toggle('act', b.dataset.v === state.v));
+    document.querySelectorAll('#wSeg button').forEach(b => b.classList.toggle('act', b.dataset.w === state.w));
+    const q = new URLSearchParams({ v: state.v });
+    if (state.w) q.set('w', state.w);
+    if (n()) q.set('on', [...state.on].join(','));
+    history.replaceState(null, '', '?' + q);
+  }
+  function turnOn(ids) {
+    from = n();
+    just = ids.filter(id => !state.on.has(id));
+    just.forEach(id => state.on.add(id));
+    render();
+    just = []; from = n();
+  }
+  function setOn(ids) { state.on = new Set(ids); from = n(); just = []; render(); }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.on) turnOn([b.dataset.on]);
+    else if (b.hasAttribute('data-all') || b.id === 'allBtn') turnOn(TASKS.map(t => t.id));
+    else if (b.id === 'resetBtn') setOn([]);
+    else if (b.id === 'mixBtn') setOn(['lead', 'rebook']);
+    else if (b.dataset.v !== undefined) { state.v = b.dataset.v; from = n(); render(); }
+    else if (b.dataset.w !== undefined) { state.w = b.dataset.w; from = n(); render(); }
+  });
+  from = n();
+  render();
+</script>
+</body>
+</html>

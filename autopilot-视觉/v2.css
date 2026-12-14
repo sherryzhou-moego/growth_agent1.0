@@ -1,0 +1,80 @@
+/* 尝试 2 · 密（工具风）
+   灰底白块，所有区块收紧成条；流程是一条连着的步骤带；Live 条并进 People 表头；时间对齐成列。 */
+.v2 {
+  .stage { background: var(--n-100); padding: 14px 20px 28px; gap: 10px; }
+  .page-head { display: flex; align-items: baseline; gap: 10px; }
+  .h-page { font-size: 17px; line-height: 24px; letter-spacing: -0.2px; }
+  .page-head .panel-sub { margin: 0; font-size: 12.5px; color: var(--n-600); }
+
+  /* 页签：一条分段控件 */
+  .ap-grid { gap: 10px; }
+  .ap-list { align-self: flex-start; max-width: 100%; gap: 2px; padding: 3px; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 9px; }
+  .ap-tab { height: 28px; padding: 0 8px; gap: 5px; border: 0; border-radius: 6px; font-size: 12.5px; }
+  .ap-tab:hover { background: var(--n-100); }
+  .ap-tab.on { margin: 0; background: var(--n-900); color: var(--n-0); }
+  .ap-tab-n { height: 16px; min-width: 18px; padding: 0 5px; font-size: 10.5px; }
+  .ap-tab.on .ap-tab-n { background: rgba(255,255,255,.2); color: var(--n-0); }
+  .ap-tab-n.quiet { font-size: 10.5px; font-weight: 500; }
+  .ap-tab.on .ap-tab-n.quiet { background: none; color: rgba(255,255,255,.6); }
+
+  /* 标题行：一行白条，标题、状态、目标并排 */
+  .ap-detail { gap: 8px; }
+  .ap-detail-head { align-items: center; padding: 8px 12px; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 9px; }
+  .ap-head-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .title-row { gap: 8px; }
+  .panel-title { font-size: 14.5px; line-height: 20px; letter-spacing: -0.15px; }
+  .ap-detail-head .panel-sub { margin: 0; font-size: 12.5px; color: var(--n-600); }
+  .tag { height: 18px; padding: 0 6px; border-radius: 4px; font-size: 11px; }
+  .ap-head-right { gap: 10px; }
+  .btn-sm { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 12px; }
+  .switch { font-size: 12px; gap: 6px; }
+
+  /* 流程：一条连着的步骤带，数字靠右成徽标 */
+  .flow { background: var(--n-0); border: 1px solid var(--n-300); border-radius: 9px; overflow: hidden; }
+  .flow-card { min-height: 0; border: 0; border-radius: 0; padding: 8px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 1px; align-content: center; }
+  .flow-card.trg { background: var(--n-100); }
+  .flow-card.has { box-shadow: inset 0 -2px 0 var(--brand-500); }
+  .flow-name { grid-column: 1; font-size: 12px; line-height: 16px; }
+  .flow-cond { grid-column: 1; font-size: 11.5px; line-height: 15px; color: var(--n-600); }
+  .flow-card.dorm .flow-name { color: var(--n-600); }
+  .flow-stat { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 0; text-align: right; font-size: 10.5px; line-height: 13px; }
+  .flow-stat b { font-size: 17px; line-height: 19px; letter-spacing: -0.3px; }
+  .flow-arrow { flex-basis: 1px; background: var(--n-300); position: relative; overflow: visible; }
+  .flow-arrow::after { content: ''; position: absolute; left: -5px; top: 50%; width: 9px; height: 9px; margin-top: -5px; background: var(--n-0); border: solid var(--n-400); border-width: 1px 1px 0 0; transform: rotate(45deg); }
+
+  /* Live 条并成 People 表的顶条 */
+  .lv { min-height: 32px; margin-bottom: -8px; padding: 0 8px 0 12px; background: var(--n-0); border: 1px solid var(--n-300); border-bottom-color: var(--n-200); border-radius: 9px 9px 0 0; font-size: 12px; }
+  .lv-dot { width: 7px; height: 7px; flex-basis: 7px; }
+  .lv-note { font-size: 11px; }
+  .lv-right { gap: 6px; }
+  .lv-speed { height: 22px; padding: 0 7px; border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--n-700); }
+
+  .pp-panel { border-top: 0; border-radius: 0 0 9px 9px; padding-bottom: 2px; --pp-cols: minmax(0, 1.1fr) 70px minmax(0, 2.3fr) minmax(0, 1.1fr); }
+  .pp-head { padding: 6px 8px 6px 12px; gap: 10px; }
+  .pp-title { font-size: 13px; line-height: 18px; }
+  .seg-group { border-radius: 6px; }
+  .seg-btn { height: 22px; padding: 0 8px; border-radius: 4px; font-size: 11.5px; }
+  .seg-btn.active { box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .pp-sort-btn { height: 24px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; }
+  .pp-cols, .pp-row { padding-left: 12px; padding-right: 12px; column-gap: 12px; }
+  .pp-cols { padding-top: 4px; padding-bottom: 4px; background: var(--n-100); border-top: 1px solid var(--n-200); font-size: 10.5px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .pp-row { padding-top: 5px; padding-bottom: 5px; font-size: 12.5px; line-height: 16px; }
+  .pp-row:hover { background: var(--n-100); }
+  .pp-who { gap: 7px; }
+  .pp-av { width: 22px; height: 22px; flex-basis: 22px; font-size: 9px; }
+  .pp-name, .pp-last > span, .pp-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp-name i { font-size: 11px; }
+  .pp-last { align-items: center; gap: 6px; }
+  .dot { margin-top: 0; width: 6px; height: 6px; flex-basis: 6px; }
+  .pp-time { display: inline-block; width: 62px; color: var(--n-600); }
+  .pp-time::after { content: ''; }
+  .pp-next { font-size: 12px; }
+  .pp-empty { padding: 8px 12px; font-size: 12px; }
+
+  .ap-result { padding: 0 2px; font-size: 12px; }
+  .link { font-size: 12px; }
+
+  .ap-foot { padding-top: 10px; gap: 2px; border-top-color: var(--n-300); }
+  .fold-top { font-size: 12px; }
+  .foot-note { font-size: 11.5px; }
+}

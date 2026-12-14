@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Findings · for a heavy MoeGo user (exploration)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Tokens copied from the main demo (index.html). No new colours. */
+  :root {
+    --brand-500: #F96B18; --brand-600: #EA661F; --brand-50: #FEF5F0; --brand-200: #FFDF8F; --gold-500: #EFA51C;
+    --discover-500: #9C68FF; --success-500: #07AB4C;
+    --n-0: #FFFFFF; --n-warm: #FAF9F7; --n-quiet: #F6F6F7; --n-200: #F2F3F5; --n-300: #E8EAED; --n-400: #C8CBD2;
+    --n-600: #888C95; --n-700: #56575B; --n-800: #333333; --n-900: #1D2124;
+    --font-mg: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-mg); font-size: 14px; line-height: 20px; color: var(--n-800); background: var(--n-warm); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; }
+
+  /* Exploration switcher (not part of the design) */
+  .switch { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--n-0); border: 1px solid var(--n-300); box-shadow: 0 4px 22px -1px rgba(0,0,0,.08); }
+  .switch button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--n-600); cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--n-900); color: var(--n-0); }
+
+  .stage { padding: 56px 20px 24px; }
+  .wiz { width: 100%; max-width: 860px; margin: 0 auto; background: var(--n-0); border: 1px solid var(--n-300); border-radius: 12px; overflow: clip; }
+  .wiz-body { padding: 20px 28px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .wiz-foot { padding: 12px 28px; border-top: 1px solid var(--n-300); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--n-0); position: sticky; bottom: 0; }
+  .foot-note { font-size: 12.5px; color: var(--n-600); }
+  .foot-note b { color: var(--n-800); font-weight: 700; }
+  .btn { height: 46px; padding: 0 26px; border-radius: 10px; border: 0; background: var(--brand-500); color: var(--n-0); font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--brand-600); }
+
+  .hero { display: flex; align-items: center; gap: 16px; }
+  .hero-mark { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--brand-50); color: var(--brand-500); display: flex; align-items: center; justify-content: center; }
+  .hero-mark svg { width: 22px; height: 22px; }
+  h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); }
+  .sub { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--n-700); }
+
+  /* What I read: his workflows, sorted into three piles */
+  .read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--n-300); border-radius: 12px; background: var(--n-quiet); }
+  .read > div { padding: 9px 16px; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .read > div + div { border-left: 1px solid var(--n-300); }
+  .read-n { font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px; color: var(--n-900); }
+  .read-l { font-size: 12.5px; line-height: 17px; color: var(--n-700); }
+  .read-l b { display: block; font-weight: 700; color: var(--n-900); }
+
+  .group { display: flex; flex-direction: column; gap: 8px; }
+  .label { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: -0.2px; color: var(--n-900); margin-bottom: 4px; }
+  .label-meta { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--n-600); }
+
+  .card { width: 100%; padding: 11px 18px 11px 16px; border-radius: 12px; border: 1px solid var(--n-300); background: var(--n-0); display: grid; grid-template-columns: 44px minmax(0, 1fr) 210px; align-items: center; column-gap: 16px; }
+  .ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tone) 13%, white); color: var(--tone); }
+  .ico svg { width: 20px; height: 20px; }
+  .ico.orange { --tone: var(--brand-500); }
+  .ico.gold { --tone: var(--gold-500); background: color-mix(in srgb, var(--brand-200) 42%, white); }
+  .ico.green { --tone: var(--success-500); }
+  .ico.purple { --tone: var(--discover-500); }
+  .ico.slate { --tone: var(--n-700); background: var(--n-200); }
+  .main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .t { font-size: 15px; line-height: 21px; font-weight: 700; color: var(--n-900); }
+  /* The line that is new on this page: what he already runs */
+  .have { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; line-height: 18px; color: var(--n-600); }
+  .have-k { font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; font-size: 10.5px; color: var(--n-600); }
+  .wf { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--n-200); color: var(--n-700); font-weight: 600; white-space: nowrap; }
+  .wf.none { background: transparent; border: 1px dashed var(--n-400); color: var(--n-600); }
+  .line { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 13.5px; line-height: 20px; color: var(--n-600); }
+  .line b { font-weight: 700; color: var(--n-700); }
+  .line.me { color: var(--n-900); }
+  .line.me .have-k { color: var(--brand-500); }
+  .add { font-size: 13.5px; line-height: 20px; color: var(--n-800); }
+  .right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+  .num { font-size: 28px; line-height: 30px; font-weight: 800; letter-spacing: -0.6px; color: var(--n-900); white-space: nowrap; }
+  .small { font-size: 12.5px; line-height: 17px; color: var(--n-600); }
+
+  .leave { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 2px 0; font-size: 12.5px; line-height: 18px; color: var(--n-600); }
+
+
+  /* ── Layout B: hand-off table. Left = his workflow, middle = where it stops, right (tinted) = what the agent picks up ── */
+  .ho { border: 1px solid var(--n-300); border-radius: 12px; overflow: hidden; }
+  .ho-row { display: grid; grid-template-columns: 206px 188px 150px minmax(0, 1fr); align-items: stretch; }
+  .ho-row + .ho-row { border-top: 1px solid var(--n-300); }
+  .ho-row > div { padding: 13px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+  .ho-head > div { padding: 9px 16px; font-size: 10.5px; line-height: 16px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--n-600); background: var(--n-quiet); }
+  .ho-task { flex-direction: row !important; align-items: center; justify-content: flex-start !important; gap: 12px !important; }
+  .ho-task .ico { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; }
+  .ho-task .ico svg { width: 18px; height: 18px; }
+  .ho-task .t { font-size: 14.5px; line-height: 20px; }
+  .ho-wf { background: var(--n-quiet); }
+  .ho-wf b { font-size: 13.5px; line-height: 19px; font-weight: 700; color: var(--n-800); }
+  .ho-wf span { font-size: 12.5px; line-height: 17px; color: var(--n-600); }
+  .ho-wf.none b { color: var(--n-600); font-weight: 600; }
+  .ho-gap { align-items: center; text-align: center; border-left: 1px dashed var(--n-400); border-right: 1px dashed var(--n-400); }
+  .ho-gap .num { font-size: 26px; line-height: 28px; }
+  .ho-gap .small { font-size: 12px; line-height: 16px; }
+  .ho-me { background: var(--brand-50); font-size: 13.5px; line-height: 19px; font-weight: 600; color: var(--n-900); }
+  .ho-head .ho-me { color: var(--brand-600); background: var(--brand-50); }
+  .ho-head .ho-gap { border-color: transparent; }
+  .ho-leave { padding: 10px 16px; background: var(--n-0); font-size: 12.5px; line-height: 18px; color: var(--n-600); border-top: 1px solid var(--n-300); }
+  .ho-leave b { color: var(--n-800); font-weight: 700; }
+  @media (max-width: 760px) {
+    .ho-row { grid-template-columns: 1fr; }
+    .ho-head { display: none; }
+    .ho-gap { border: 0; align-items: flex-start; text-align: left; }
+  }
+
+  /* Original version, for side-by-side comparison */
+  .orig .card { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .orig .small { white-space: nowrap; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .rise { animation: rise 440ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 110ms) backwards; }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+  @media (max-width: 700px) {
+    .read { grid-template-columns: 1fr; }
+    .read > div + div { border-left: 0; border-top: 1px solid var(--n-300); }
+    .card { grid-template-columns: 44px minmax(0, 1fr); row-gap: 8px; }
+    .right { grid-column: 2; align-items: flex-start; text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="switch" role="group" aria-label="Version">
+  <button type="button" data-v="handoff" aria-pressed="true">B · Hand-off table</button>
+  <button type="button" data-v="kevin" aria-pressed="false">A · Cards</button>
+  <button type="button" data-v="orig" aria-pressed="false">Current page</button>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+// Every number is from the KLOS warehouse pull (as of 2026-12-13). Sources are listed in 说明.md.
+const ICON = {
+  lead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+  rebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>',
+  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'
+};
+
+const READ = [
+  { n: 11, b: 'workflows read', l: '' },
+  { n: 6, b: 'I can pick up from', l: '' },
+  { n: 5, b: 'I’d leave alone', l: '' }
+];
+
+// Tasks that overlap something he already runs. Two plain sentences per card: what happens today, what changes with the agent.
+const OVERLAP = [
+  { ico: 'lead', tone: 'orange', t: 'Follow up with new leads',
+    today: '<b>Abandoned Booking</b> sends a message, then stops.',
+    add: 'I keep talking until they book, nights and Sundays too.',
+    num: '42', small: 'leads no person followed up with' },
+  { ico: 'rebook', tone: 'green', t: 'Rebook clients when they’re due',
+    today: '<b>Rebook reminder</b> can’t reach 184 clients (no text consent).',
+    add: 'I list the 184 for you and book everyone who replies.',
+    num: '184', small: 'clients never get your reminder' },
+  { ico: 'back', tone: 'purple', t: 'Win back lapsed clients',
+    today: '<b>Lapsed Clients</b> sends everyone the same message.',
+    add: '11 lost their groomer, Jason. I introduce a new one.',
+    num: '83', small: 'lapsed clients with nothing booked' },
+  { ico: 'star', tone: 'gold', t: 'Ask for a review after every visit',
+    today: '<b>Post first visit</b> covers visit one. Nobody asked since June.',
+    add: 'I ask after every visit.',
+    num: '88 of 89', small: 'past ratings were 5 stars' }
+];
+
+// The one task nothing of his covers
+const NEW = [
+  { ico: 'loop', tone: 'slate', t: 'Invite regulars to a recurring schedule',
+    today: 'No workflow. Only 25 clients have a standing slot.',
+    add: 'I invite regulars after their third visit.',
+    num: '172', small: 'regulars booking one visit at a time' }
+];
+
+const LEAVE = ['Vaccine Records Outreach', 'WF03 Vaccine reminder', 'WF02A–C Coat Care Intake'];
+
+// Current page, copied from the main demo for comparison
+const ORIG = [
+  { ico: 'lead', tone: 'orange', t: 'Follow up with every new lead', b: 'So no inquiry goes cold.', num: '42', small: 'website leads never got a reply' },
+  { ico: 'star', tone: 'gold', t: 'Ask for a review after every visit', b: 'More 5-star reviews, with nobody chasing.', num: '~55', small: 'visits a week to ask' },
+  { ico: 'rebook', tone: 'green', t: 'Rebook clients when they’re due', b: 'Keep your regulars on schedule.', num: '87', small: 'regulars overdue, nothing booked' },
+  { ico: 'back', tone: 'purple', t: 'Win back lapsed clients', b: 'Bring back clients you’ve already won once.', num: '83', small: 'haven’t booked in 60+ days' },
+  { ico: 'loop', tone: 'slate', t: 'Invite regulars to a recurring schedule', b: 'Turn repeat clients into standing appointments.', num: '172', small: 'regulars not on a recurring schedule' }
+];
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function card(c, i) {
+  const body = c.today
+    ? `<div class="line"><span class="have-k">Today</span><span>${c.today}</span></div><div class="line me"><span class="have-k">With me</span><span>${c.add}</span></div>`
+    : `<div class="add" style="color:var(--n-700)">${c.b}</div>`;
+  return `<div class="card rise" style="--i:${i}">
+    <div class="ico ${c.tone}">${ICON[c.ico]}</div>
+    <div class="main"><div class="t">${c.t}</div>${body}</div>
+    <div class="right"><div class="num">${c.num}</div><div class="small">${c.small}</div></div>
+  </div>`;
+}
+
+function renderKevin() {
+  return `<div class="wiz">
+    <div class="wiz-body">
+      <div class="hero rise" style="--i:0">
+        <div class="hero-mark">${ICON.mark}</div>
+        <div>
+          <h1>Your workflows run. Here’s where I pick up.</h1>
+          <div class="sub">I read your clients, calendar and all 11 workflows.</div>
+        </div>
+      </div>
+      <div class="read rise" style="--i:1">
+        ${READ.map(r => `<div><span class="read-n">${r.n}</span><span class="read-l"><b>${r.b}</b>${r.l}</span></div>`).join('')}
+      </div>
+      <div class="group">
+        <div class="label rise" style="--i:2">Where your workflows stop<span class="label-meta">4 tasks</span></div>
+        ${OVERLAP.map((c, i) => card(c, i + 3)).join('')}
+      </div>
+      <div class="group">
+        <div class="label rise" style="--i:7">What nothing covers yet<span class="label-meta">1 task</span></div>
+        ${NEW.map((c, i) => card(c, i + 8)).join('')}
+      </div>
+      <div class="leave rise" style="--i:9"><span class="have-k">I won’t touch</span>${LEAVE.map(w => `<span class="wf">${w}</span>`).join('')}</div>
+    </div>
+    <div class="wiz-foot">
+      <span class="foot-note"><b>Your workflows stay as they are.</b> Nothing is sent until you turn it on.</span>
+      <button class="btn" type="button">Set up Autopilot →</button>
+    </div>
+  </div>`;
+}
+
+
+// Layout B rows: [icon, tone, task, his workflow, what it does, gap number, gap label, what the agent picks up]
+const HANDOFF = [
+  ['lead', 'orange', 'New leads', 'Abandoned Booking', 'Sends a message, then stops', '42', 'leads nobody followed up', 'I keep talking until they book. Nights and Sundays too.'],
+  ['rebook', 'green', 'Rebooking', 'Rebook reminder', 'Texts clients when they’re due', '184', 'clients it can’t text', 'I list them for you, and book everyone who replies.'],
+  ['back', 'purple', 'Win-back', 'Lapsed Clients', 'Same message to everyone', '83', 'still nothing booked', '11 lost their groomer, Jason. I introduce a new one.'],
+  ['star', 'gold', 'Reviews', 'Post first visit', 'First visit only', '0', 'asked since June', 'I ask after every visit.'],
+  ['loop', 'slate', 'Recurring schedule', null, 'No workflow yet', '172', 'regulars, no standing slot', 'I invite them after their third visit.']
+];
+
+function renderHandoff() {
+  const row = (r, i) => `<div class="ho-row rise" style="--i:${i + 2}">
+    <div class="ho-task"><div class="ico ${r[1]}">${ICON[r[0]]}</div><div class="t">${r[2]}</div></div>
+    <div class="ho-wf ${r[3] ? '' : 'none'}"><b>${r[3] || r[4]}</b>${r[3] ? `<span>${r[4]}</span>` : ''}</div>
+    <div class="ho-gap"><div class="num">${r[5]}</div><div class="small">${r[6]}</div></div>
+    <div class="ho-me">${r[7]}</div>
+  </div>`;
+  return `<div class="wiz">
+    <div class="wiz-body">
+      <div class="hero rise" style="--i:0">
+        <div class="hero-mark">${ICON.mark}</div>
+        <div>
+          <h1>Your workflows run. Here’s where I pick up.</h1>
+          <div class="sub">I read your clients, calendar and all 11 workflows.</div>
+        </div>
+      </div>
+      <div class="ho">
+        <div class="ho-row ho-head rise" style="--i:1"><div>Every day</div><div>Your workflow</div><div class="ho-gap">Where it stops</div><div class="ho-me">I pick up</div></div>
+        ${HANDOFF.map(row).join('')}
+        <div class="ho-leave rise" style="--i:7"><b>5 workflows I leave alone:</b> your vaccine reminders and Coat Care intake forms.</div>
+      </div>
+    </div>
+    <div class="wiz-foot">
+      <span class="foot-note"><b>Your workflows stay as they are.</b> Nothing is sent until you turn it on.</span>
+      <button class="btn" type="button">Set up Autopilot →</button>
+    </div>
+  </div>`;
+}
+
+function renderOrig() {
+  return `<div class="wiz orig" style="max-width:820px">
+    <div class="wiz-body">
+      <div class="hero"><div class="hero-mark">${ICON.mark}</div><div>
+        <h1>Based on your data, here’s how I can help</h1>
+        <div class="sub">I read your clients, visits and calendar. Click any card to see how it works.</div>
+      </div></div>
+      <div class="group">
+        <div class="label">Every day, I can run these for you<span class="label-meta">5 ready to set up</span></div>
+        ${ORIG.map((c, i) => card(c, i)).join('')}
+      </div>
+    </div>
+    <div class="wiz-foot"><span class="foot-note">Nothing is sent until you turn it on.</span><button class="btn" type="button">Set up Autopilot →</button></div>
+  </div>`;
+}
+
+function show(v) {
+  document.getElementById('stage').innerHTML = v === 'orig' ? renderOrig() : v === 'kevin' ? renderKevin() : renderHandoff();
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+}
+document.querySelector('.switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+document.addEventListener('keydown', e => { if (e.key === '1') show('handoff'); if (e.key === '2') show('kevin'); if (e.key === '3') show('orig'); });
+show(new URLSearchParams(location.search).get('v') || 'handoff');
+</script>
+</body>
+</html>

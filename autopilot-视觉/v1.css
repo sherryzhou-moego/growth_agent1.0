@@ -1,0 +1,87 @@
+/* 尝试 1 · 轻（编辑风）
+   去掉卡片和边框，层级靠字号、字重和留白；流程变成一条时间线；颜色只留给状态。 */
+.v1 {
+  .stage { padding: 40px 48px 72px; gap: 30px; max-width: 1180px; }
+  .h-page { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.9px; }
+  .page-head .panel-sub { margin-top: 6px; font-size: 15px; color: var(--n-600); }
+
+  /* 页签：纯文字，选中只加一条黑线 */
+  .ap-grid { gap: 36px; }
+  .ap-list { gap: 0 26px; border-bottom-color: var(--n-200); }
+  .ap-tab { height: 44px; padding: 0; gap: 6px; font-size: 14px; font-weight: 500; color: var(--n-600); border-bottom-width: 1.5px; }
+  .ap-tab.on { font-weight: 600; color: var(--n-900); border-bottom-color: var(--n-900); }
+  .ap-tab-n { min-width: 0; height: auto; padding: 0; background: none; font-size: 12.5px; font-weight: 600; color: var(--brand-500); }
+  /* 未开启：名字变灰，前面一个空心点；“Not on yet” 文字留给悬停提示和下面的状态 */
+  .ap-tab-n.quiet { order: -1; width: 7px; height: 7px; min-width: 0; border-radius: 50%; font-size: 0; box-shadow: inset 0 0 0 1.5px var(--n-400); }
+
+  /* 标题行：标题放大，状态退成一个点加文字 */
+  .ap-detail { gap: 34px; }
+  .ap-detail-head { align-items: center; }
+  .panel-title { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.5px; }
+  .ap-detail-head .panel-sub { margin-top: 4px; font-size: 15px; line-height: 22px; color: var(--n-600); }
+  .ap-status { height: auto; padding: 0; background: none; gap: 6px; font-size: 13px; font-weight: 600; }
+  .ap-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .ap-status.neutral { color: var(--n-600); }
+  .ap-head-right { gap: 22px; }
+  .btn-secondary { border: 0; padding: 0; height: auto; background: none; font-size: 13.5px; font-weight: 600; color: var(--n-700); }
+  .btn-secondary:hover { background: none; color: var(--n-900); }
+
+  /* 流程：一条细线上的节点，没有卡片 */
+  .flow { border-top: 1px solid var(--n-300); }
+  .flow-arrow { display: none; }
+  .flow-card { position: relative; min-height: 0; border: 0; border-radius: 0; background: none; padding: 20px 20px 0 0; gap: 4px; }
+  .flow-card::before { content: ''; position: absolute; top: -4.5px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--n-0); box-shadow: inset 0 0 0 1.5px var(--n-400); }
+  .flow-card.trg::before { box-shadow: inset 0 0 0 1.5px var(--n-900); }
+  .flow-card.has::before { background: var(--brand-500); box-shadow: 0 0 0 4px var(--brand-50); }
+  .flow-name { font-size: 11.5px; line-height: 16px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: var(--n-600); }
+  .flow-card.has .flow-name { color: var(--n-900); }
+  .flow-cond { font-size: 14px; line-height: 20px; color: var(--n-900); }
+  .flow-card.dorm .flow-cond { color: var(--n-600); }
+  .flow-stat { margin-top: 10px; padding: 0; display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--n-600); }
+  .flow-stat b { display: inline; font-size: 34px; line-height: 36px; font-weight: 500; letter-spacing: -1.4px; }
+
+  /* Live 条：一行安静的说明，按钮退成文字 */
+  .lv { min-height: 0; font-size: 13px; margin-bottom: -18px; }
+  .lv b { font-weight: 600; }
+  .lv-clock { font-weight: 500; color: var(--n-600); }
+  .lv-note { color: var(--n-400); }
+  .lv-speed { height: auto; padding: 0; border: 0; background: none; font-size: 12.5px; font-weight: 600; color: var(--n-600); }
+  .lv-speed:hover { background: none; color: var(--n-900); }
+  .lv-speed.on { background: none; color: var(--brand-500); }
+  .lv-speed > span { filter: grayscale(1); opacity: .6; }
+
+  /* People：没有外框，只有横线；行高放大 */
+  .pp-panel { border: 0; border-radius: 0; padding: 0; --pp-cols: minmax(0, 1.15fr) 84px minmax(0, 1.9fr) minmax(0, 1fr); }
+  .pp-head { padding: 0 0 16px; gap: 20px; }
+  .pp-title { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.3px; }
+  .seg-group { padding: 0; background: none; gap: 18px; }
+  .seg-btn { height: auto; padding: 0 0 3px; border-radius: 0; font-size: 13.5px; font-weight: 500; color: var(--n-600); }
+  .seg-btn.active { font-weight: 600; background: none; box-shadow: 0 1.5px 0 var(--n-900); }
+  .pp-sort-btn { padding: 0; font-size: 12.5px; font-weight: 500; color: var(--n-600); }
+  .pp-sort-btn:hover, .pp-sort-btn[aria-expanded="true"] { background: none; }
+  .pp-cols, .pp-row { padding-left: 0; padding-right: 0; column-gap: 24px; }
+  .pp-cols { padding-top: 10px; padding-bottom: 10px; border-top: 1px solid var(--n-300); font-size: 11px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; }
+  .pp-row { padding-top: 15px; padding-bottom: 15px; font-size: 14px; line-height: 20px; }
+  .pp-row:hover { background: none; }
+  .pp-row:hover .pp-name b { text-decoration: underline; text-underline-offset: 3px; }
+  .pp-av { width: 32px; height: 32px; flex-basis: 32px; background: var(--n-200); color: var(--n-700); font-size: 11px; }
+  .pp-who { gap: 12px; }
+  .pp-name b { font-weight: 600; }
+  .pp-name i { font-size: 12px; color: var(--n-400); }
+  .pp-step .tag { height: auto; padding: 0; background: none; font-size: 13.5px; font-weight: 500; color: var(--n-700); }
+  .pp-step .tag.success { font-weight: 600; color: var(--success-600); }
+  .pp-last { gap: 9px; color: var(--n-800); }
+  .dot { margin-top: 7px; width: 6px; height: 6px; flex-basis: 6px; }
+  .pp-time { color: var(--n-600); }
+  .pp-empty { padding: 18px 0; font-size: 14px; }
+
+  .ap-result { font-size: 14px; color: var(--n-600); }
+  .ap-result b { font-weight: 600; }
+  .link { font-size: 13.5px; font-weight: 600; text-decoration-color: var(--n-400); }
+  .ap-result .link { margin-left: 12px; }
+
+  .ap-foot { padding-top: 24px; gap: 6px; }
+  .fold-top { font-size: 14px; }
+  .fold-top b { font-weight: 600; }
+  .foot-note { font-size: 13px; color: var(--n-600); }
+}

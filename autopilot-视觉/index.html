@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot · 视觉尝试</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="v1.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="v3.css">
+</head>
+<body class="v1">
+<!-- 切换条：不属于产品界面 -->
+<div class="vbar" lang="zh">
+  <div class="vbar-seg">
+    <button data-v="0" type="button">现状</button>
+    <button data-v="1" type="button">1 轻</button>
+    <button data-v="2" type="button">2 密</button>
+    <button data-v="3" type="button">3 重点</button>
+  </div>
+  <span class="vbar-claim"></span>
+</div>
+
+<div class="app-shell">
+  <header class="topnav">
+    <div class="topnav-left"><div class="brand-mark">M</div>Growth Agent <span>· KLŌS Fine Pet Salon</span></div>
+    <div class="owner"><div class="owner-av">KL</div><div class="owner-info"><b>Kevin</b><span>Owner</span></div></div>
+  </header>
+  <div class="body-split">
+    <nav class="subnav">
+      <div class="subnav-btn">Dashboard</div>
+      <div class="subnav-btn active">Autopilot</div>
+      <div class="subnav-btn">Memory</div>
+    </nav>
+    <main class="stage">
+      <div class="page-head">
+        <h1 class="h-page">Autopilot</h1>
+        <p class="panel-sub">Everything Growth Agent runs for you.</p>
+      </div>
+      <div class="ap-grid">
+        <div class="ap-list" role="tablist"></div>
+        <div class="ap-detail"></div>
+      </div>
+      <div class="ap-foot"></div>
+    </main>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
